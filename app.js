@@ -2,7 +2,7 @@
 // APP.JS — LOGIKA APLIKASI VOTING DESAIN KEMASAN CIBZY (ES MODULES)
 // ============================================================================
 
-import { firebaseConfig, isFirebaseConfigured } from './firebase-config.js';
+import { firebaseConfig, isFirebaseConfigured } from './firebase-config.js?v=2.6';
 
 // Firebase v11 CDN (Modular SDK)
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
@@ -125,7 +125,7 @@ const state = {
   activeTab: 'voting', // 'voting' | 'results' | 'admin'
   isAdminLoggedIn: false,
   isFirebaseActive: false,
-  
+
   // Data dari Firestore
   votes: [],
   settings: {
@@ -192,7 +192,7 @@ async function initApp() {
 
   // Render Struktur Kategori Voting
   renderVotingCategories();
-  
+
   // Setup Event Listeners
   setupEventListeners();
 
@@ -224,16 +224,16 @@ function listenToFirestore() {
         state.settings.adminPin = data.adminPin || DEFAULT_ADMIN_PIN;
       } else {
         // Buat default doc jika belum ada (hanya settings, data votes sama sekali tidak disentuh)
-        setDoc(settingsDocRef, { 
-          isOpen: true, 
+        setDoc(settingsDocRef, {
+          isOpen: true,
           targetVoters: DEFAULT_TARGET_VOTERS,
-          adminPin: DEFAULT_ADMIN_PIN 
-        }, { merge: true }).catch(() => {});
+          adminPin: DEFAULT_ADMIN_PIN
+        }, { merge: true }).catch(() => { });
         state.settings.isOpen = true;
         state.settings.targetVoters = DEFAULT_TARGET_VOTERS;
         state.settings.adminPin = DEFAULT_ADMIN_PIN;
       }
-      
+
       const targetInput = document.getElementById('target-voters-input');
       if (targetInput && document.activeElement !== targetInput) {
         targetInput.value = state.settings.targetVoters;
@@ -284,14 +284,14 @@ function listenToFirestore() {
  */
 function initLocalMode() {
   state.isFirebaseActive = false;
-  
+
   // Baca settings lokal
   try {
     const savedSettings = localStorage.getItem(STORAGE_KEY_LOCAL_SETTINGS);
     if (savedSettings) {
       state.settings = JSON.parse(savedSettings);
     }
-  } catch (e) {}
+  } catch (e) { }
 
   // Baca votes lokal
   try {
@@ -303,7 +303,7 @@ function initLocalMode() {
         createdAt: new Date(v.createdAt)
       }));
     }
-  } catch (e) {}
+  } catch (e) { }
 
   updateVotingSessionUI();
   renderResultsTab();
@@ -314,7 +314,7 @@ function saveLocalState() {
   try {
     localStorage.setItem(STORAGE_KEY_LOCAL_SETTINGS, JSON.stringify(state.settings));
     localStorage.setItem(STORAGE_KEY_LOCAL_VOTES, JSON.stringify(state.votes));
-  } catch (e) {}
+  } catch (e) { }
 }
 
 // ============================================================================
@@ -364,10 +364,10 @@ function renderVotingCategories() {
         <div class="p-3.5 sm:p-6">
           <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2.5 sm:gap-4">
             ${cat.options.map((optLetter, optIdx) => {
-              const imagePath = `${cat.folder}/${cat.filePrefix}${optLetter}.jpeg`;
-              const isSelected = state.selectedChoices[cat.id] === optLetter;
+      const imagePath = `${cat.folder}/${cat.filePrefix}${optLetter}.jpeg`;
+      const isSelected = state.selectedChoices[cat.id] === optLetter;
 
-              return `
+      return `
                 <div 
                   id="card-${cat.id}-${optLetter}"
                   class="group relative bg-white rounded-2xl border ${isSelected ? cat.theme.activeBorder : 'border-slate-200/90'} p-2 sm:p-3 flex flex-col transition-all duration-200 hover:shadow-lg hover:border-slate-300"
@@ -412,11 +412,10 @@ function renderVotingCategories() {
                   <button 
                     type="button"
                     onclick="window.selectChoice('${cat.id}', '${optLetter}')"
-                    class="w-full mt-auto py-2 sm:py-2.5 px-2 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1.5 active:scale-95 ${
-                      isSelected 
-                        ? `${cat.theme.selectedRadio} shadow-md` 
-                        : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
-                    }"
+                    class="w-full mt-auto py-2 sm:py-2.5 px-2 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1.5 active:scale-95 ${isSelected
+          ? `${cat.theme.selectedRadio} shadow-md`
+          : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
+        }"
                   >
                     ${isSelected ? `
                       <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
@@ -427,7 +426,7 @@ function renderVotingCategories() {
                   </button>
                 </div>
               `;
-            }).join('')}
+    }).join('')}
           </div>
         </div>
       </section>
@@ -438,7 +437,7 @@ function renderVotingCategories() {
 /**
  * Error handler jika gambar di assets/ belum di-copy oleh user
  */
-window.handleImageError = function(imgElement, catName, optLetter) {
+window.handleImageError = function (imgElement, catName, optLetter) {
   // Gantikan dengan SVG placeholder cantik
   const placeholderSvg = `
     <svg xmlns="http://www.w3.org/2000/svg" width="200" height="260" viewBox="0 0 200 260" fill="none">
@@ -459,7 +458,7 @@ window.handleImageError = function(imgElement, catName, optLetter) {
 /**
  * Pemilihan Opsi pada Kategori
  */
-window.selectChoice = function(catId, optLetter) {
+window.selectChoice = function (catId, optLetter) {
   state.selectedChoices[catId] = optLetter;
   updateCategoryCardStyles(catId);
   updateStickyBar();
@@ -576,7 +575,7 @@ function updateStickyBar() {
 // ============================================================================
 // 5. PROSES SUBMIT VOTING (ANTI DOUBLE-VOTE & REAL-TIME FIRESTORE)
 // ============================================================================
-window.submitAllVotes = async function() {
+window.submitAllVotes = async function () {
   const nameInput = document.getElementById('voter-name-input');
   const nameError = document.getElementById('voter-name-error');
   const voterName = (nameInput?.value || '').trim();
@@ -702,14 +701,14 @@ function checkLocalVotedStatus() {
 /**
  * Reset vote record user di browser (untuk testing)
  */
-window.clearUserVoteRecord = function() {
+window.clearUserVoteRecord = function () {
   try {
     localStorage.removeItem(STORAGE_KEY_VOTE);
     state.selectedChoices = { butterSweet: null, originalAsin: null, barbeque: null, spicySmokedBeef: null };
     CATEGORIES.forEach(c => updateCategoryCardStyles(c.id));
     checkLocalVotedStatus();
     showToast('Status vote Anda telah di-reset. Anda dapat memilih kembali.', 'info');
-  } catch (e) {}
+  } catch (e) { }
 };
 
 // ============================================================================
@@ -772,7 +771,7 @@ function renderLeaderCards(stats, totalVotes) {
 
   container.innerHTML = CATEGORIES.map((cat, catIdx) => {
     const catStats = stats[cat.id];
-    
+
     // Cari perolehan suara terbanyak
     let maxVotes = 0;
     let leaders = [];
@@ -864,7 +863,7 @@ function renderRankingsList(stats, totalVotes) {
 
   container.innerHTML = CATEGORIES.map((cat, catIdx) => {
     const catStats = stats[cat.id];
-    
+
     // Siapkan list opsi terurut DESC
     const sortedOptions = [...cat.options].map((opt) => {
       const votesCount = catStats[opt] || 0;
@@ -944,7 +943,7 @@ function renderRankingsList(stats, totalVotes) {
                 </div>
               </div>
             `;
-          }).join('')}
+    }).join('')}
         </div>
       </div>
     `;
@@ -1105,7 +1104,7 @@ function renderAdminDashboard() {
   }
 }
 
-window.adminLogout = function() {
+window.adminLogout = function () {
   state.isAdminLoggedIn = false;
   renderAdminDashboard();
   window.navigateToTab('voting');
@@ -1115,7 +1114,7 @@ window.adminLogout = function() {
 /**
  * Atur Kuota Target Pemilih (Tersimpan aman di settings, data suara tetap utuh)
  */
-window.changeTargetVoters = async function() {
+window.changeTargetVoters = async function () {
   const targetInput = document.getElementById('target-voters-input');
   const targetVal = parseInt(targetInput?.value, 10);
   if (!targetVal || targetVal < 1) {
@@ -1143,7 +1142,7 @@ window.changeTargetVoters = async function() {
 /**
  * Ubah PIN Pengelola / Admin
  */
-window.changeAdminPin = async function() {
+window.changeAdminPin = async function () {
   const pinInput = document.getElementById('new-admin-pin-input');
   const newPin = (pinInput?.value || '').trim();
   if (!newPin || newPin.length < 4) {
@@ -1171,7 +1170,7 @@ window.changeAdminPin = async function() {
 /**
  * Toggle Status Buka / Tutup Sesi Voting
  */
-window.toggleVotingSession = async function() {
+window.toggleVotingSession = async function () {
   const newStatus = !state.settings.isOpen;
 
   try {
@@ -1197,7 +1196,7 @@ window.toggleVotingSession = async function() {
 /**
  * Export Hasil ke CSV (Rekap per Rasa & Detail Siapa Memilih Apa)
  */
-window.exportResultsToCSV = function() {
+window.exportResultsToCSV = function () {
   if (state.votes.length === 0) {
     showToast('Belum ada data voting untuk di-export.', 'warning');
     return;
@@ -1275,7 +1274,7 @@ window.exportResultsToCSV = function() {
 /**
  * Reset Semua Suara (Dengan Modal Konfirmasi)
  */
-window.promptResetVotes = function() {
+window.promptResetVotes = function () {
   openConfirmModal(
     'Reset Semua Data Voting?',
     `Tindakan ini akan menghapus permanen seluruh ${state.votes.length} data suara responden dari database. Pastikan Anda sudah mengekspor file CSV terlebih dahulu.`,
@@ -1313,14 +1312,14 @@ async function executeResetVotes() {
 // ============================================================================
 // 8. LIGHTBOX ZOOM INTERAKTIF & DETAIL KEMASAN (PINCH, PAN, SWIPE)
 // ============================================================================
-window.openLightbox = function(catIdx, optIdx, event) {
+window.openLightbox = function (catIdx, optIdx, event) {
   if (event) event.stopPropagation();
 
   state.lightbox.isOpen = true;
   state.lightbox.isCatalogMode = false;
   state.lightbox.catIndex = catIdx;
   state.lightbox.optIndex = optIdx;
-  
+
   // Tampilkan tombol pilih dan navigasi jika sempat disembunyikan
   const selectBtn = document.getElementById('lightbox-select-btn');
   const prevBtn = document.getElementById('lightbox-prev');
@@ -1403,7 +1402,7 @@ window.openLightboxByChoice = function(catId, optLetter, event) {
   window.openLightbox(catIdx, optIdx, event);
 };
 
-window.closeLightbox = function(event) {
+window.closeLightbox = function (event) {
   if (event && event.target !== event.currentTarget) return;
 
   state.lightbox.isOpen = false;
@@ -1422,7 +1421,7 @@ window.closeLightbox = function(event) {
   document.body.classList.remove('overflow-hidden');
 };
 
-window.navigateLightbox = function(step) {
+window.navigateLightbox = function (step) {
   if (state.lightbox.isCatalogMode) return;
   const cat = CATEGORIES[state.lightbox.catIndex];
   if (!cat) return;
@@ -1439,7 +1438,7 @@ window.navigateLightbox = function(step) {
   updateLightboxContent();
 };
 
-window.zoomLightbox = function(delta) {
+window.zoomLightbox = function (delta) {
   const newZoom = Math.max(1, Math.min(4, +(state.lightbox.zoom + delta).toFixed(2)));
   state.lightbox.zoom = newZoom;
   if (newZoom === 1) {
@@ -1449,7 +1448,7 @@ window.zoomLightbox = function(delta) {
   applyLightboxTransform(true);
 };
 
-window.resetLightboxZoom = function(smooth = true) {
+window.resetLightboxZoom = function (smooth = true) {
   state.lightbox.zoom = 1;
   state.lightbox.posX = 0;
   state.lightbox.posY = 0;
@@ -1519,7 +1518,7 @@ function updateLightboxContent() {
   }
 }
 
-window.selectCurrentLightboxOption = function() {
+window.selectCurrentLightboxOption = function () {
   const cat = CATEGORIES[state.lightbox.catIndex];
   if (!cat) return;
   const optLetter = cat.options[state.lightbox.optIndex];
@@ -1715,7 +1714,7 @@ function openConfirmModal(title, message, onConfirm) {
 // ============================================================================
 // 10. NAVIGASI TAB UTAMA
 // ============================================================================
-window.navigateToTab = function(tabName) {
+window.navigateToTab = function (tabName) {
   state.activeTab = tabName;
 
   const tabVoting = document.getElementById('tab-voting');
@@ -1857,7 +1856,7 @@ function setupEventListeners() {
     if (urlParams.has('admin')) {
       window.navigateToTab('admin');
     }
-  } catch (e) {}
+  } catch (e) { }
 }
 
 function escapeHtml(str) {
@@ -1880,7 +1879,7 @@ function formatDateTime(date) {
   try {
     const d = date instanceof Date ? date : new Date(date);
     if (isNaN(d.getTime())) return '-';
-    
+
     return d.toLocaleString('id-ID', {
       day: 'numeric',
       month: 'short',
