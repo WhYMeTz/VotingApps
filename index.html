@@ -608,5 +608,32 @@
   <!-- ==================== LOGIKA UTAMA (ES MODULES) ==================== -->
   <script type="module" src="app.js"></script>
 
+  <!-- Deteksi & Penanganan jika dibuka via protokol file:// -->
+  <script>
+    if (window.location.protocol === 'file:') {
+      setTimeout(() => {
+        const loadingEl = document.getElementById('app-loading');
+        if (loadingEl && !loadingEl.classList.contains('hidden')) {
+          loadingEl.innerHTML = `
+            <div class="max-w-md mx-auto p-6 bg-amber-50 border-2 border-amber-300 rounded-3xl text-center shadow-md animate-fade-in">
+              <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center mx-auto mb-3 font-black text-xl">⚠️</div>
+              <h3 class="text-base font-black text-amber-950">Aplikasi Dibuka via File Lokal (file://)</h3>
+              <p class="text-xs text-amber-900 mt-1 leading-relaxed">
+                Browser keamanan (Chrome/Edge) memblokir modul JavaScript ES Modules jika file dibuka via double-click di File Explorer.
+              </p>
+              <div class="mt-4 text-left bg-white p-4 rounded-2xl border border-amber-200 text-xs text-slate-700 space-y-2">
+                <p class="font-bold text-slate-900">Cara Membuka yang Benar:</p>
+                <p>1. Buka lewat link <strong>GitHub Pages</strong>:<br/>
+                  <a class="text-orange-600 underline font-bold break-all" target="_blank" href="https://whymetz.github.io/VotingApps/">https://whymetz.github.io/VotingApps/</a>
+                </p>
+                <p>2. Atau jika ingin tes di laptop, jalankan local web server (misal: Live Server di VS Code atau perintah <code>npx serve</code> di terminal).</p>
+              </div>
+            </div>
+          `;
+        }
+      }, 1500);
+    }
+  </script>
+
 </body>
 </html>
