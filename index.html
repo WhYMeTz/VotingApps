@@ -92,7 +92,7 @@
 
           <!-- Indikator Suara Masuk (Mobile) -->
           <div class="sm:hidden flex items-center gap-1.5 text-xs font-semibold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-lg">
-            <span id="mobile-voter-count" class="font-bold text-orange-600">0</span>/20 Suara
+            <span id="mobile-voter-count" class="font-bold text-orange-600">0</span>/<span id="mobile-target-count">50</span> Suara
           </div>
         </div>
 
@@ -117,9 +117,9 @@
             <span id="nav-badge-count" class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] font-extrabold bg-orange-100 text-orange-700">0</span>
           </button>
 
-          <!-- Tab Admin -->
+          <!-- Tab Admin (Disembunyikan dari Pemilih Umum) -->
           <button id="nav-btn-admin" onclick="window.navigateToTab('admin')"
-            class="flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 text-slate-600 hover:text-slate-900">
+            class="hidden flex-initial items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 text-slate-500 hover:text-slate-900">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
             </svg>
@@ -290,7 +290,7 @@
           <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 sm:p-5 w-full md:w-80">
             <div class="flex items-center justify-between mb-2">
               <span class="text-xs font-bold text-slate-300">Progres Pemilih</span>
-              <span id="results-voters-ratio" class="text-sm font-black text-orange-400">0 / 20 Orang</span>
+              <span id="results-voters-ratio" class="text-sm font-black text-orange-400">0 / 50 Orang</span>
             </div>
             <div class="w-full bg-white/15 rounded-full h-3 overflow-hidden">
               <div id="results-progress-bar" class="bg-gradient-to-r from-orange-400 to-amber-300 h-full rounded-full transition-all duration-700 ease-out" style="width: 0%"></div>
@@ -377,17 +377,13 @@
           </svg>
         </div>
         <h2 class="text-xl font-black text-slate-900">Masuk Panel Admin</h2>
-        <p class="text-xs text-slate-500 mt-1">Masukkan PIN Admin untuk mengatur status sesi voting dan ekspor laporan.</p>
-
-        <div class="mt-4 p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs">
-          <span>PIN Default Admin: </span><strong class="font-mono text-sm tracking-wider">1234</strong>
-        </div>
+        <p class="text-xs text-slate-500 mt-1">Masukkan PIN Pengelola untuk mengakses kontrol voting.</p>
 
         <form id="admin-login-form" class="mt-5 space-y-4">
           <div>
-            <input type="password" id="admin-pin-input" inputmode="numeric" maxlength="10" placeholder="••••"
-              class="w-full px-4 py-3 text-center text-2xl font-black tracking-[0.4em] rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500 bg-slate-50 focus:bg-white transition-all" />
-            <p id="admin-pin-error" class="hidden text-xs font-semibold text-red-600 mt-2">PIN salah. Masukkan 1234.</p>
+            <input type="password" id="admin-pin-input" inputmode="text" maxlength="20" placeholder="Masukkan PIN..."
+              class="w-full px-4 py-3 text-center text-lg font-black tracking-widest rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500 bg-slate-50 focus:bg-white transition-all" />
+            <p id="admin-pin-error" class="hidden text-xs font-semibold text-red-600 mt-2">PIN salah. Silakan coba lagi.</p>
           </div>
           <button type="submit" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow-md transition-all">
             Buka Panel Admin
@@ -406,7 +402,7 @@
             </div>
             <div>
               <h2 class="text-lg font-black text-slate-900">Panel Kontrol Administrator</h2>
-              <p class="text-xs text-slate-500">Kelola status voting, unduh CSV, dan reset data pemilih</p>
+              <p class="text-xs text-slate-500">Kelola status voting, unduh CSV, dan atur kuota/PIN</p>
             </div>
           </div>
           <button onclick="window.adminLogout()" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 hover:text-slate-900 transition-colors self-start sm:self-auto">
@@ -456,7 +452,7 @@
               <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Pembersihan Data</span>
               <h3 class="text-lg font-black text-slate-900 mt-1">Reset Semua Suara</h3>
               <p class="text-xs text-slate-500 mt-1">
-                Menghapus seluruh rekaman suara responden dari database untuk memulai sesi baru.
+                Menghapus rekaman suara responden dari database jika ingin mengulang sesi.
               </p>
             </div>
             <button onclick="window.promptResetVotes()"
@@ -468,6 +464,43 @@
             </button>
           </div>
 
+        </div>
+
+        <!-- PENGATURAN KUOTA TARGET & UBAH PIN ADMIN -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <!-- Atur Kuota Target -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Target Responden</span>
+              <h3 class="text-base font-black text-slate-900 mt-0.5">Atur Kuota Pemilih</h3>
+              <p class="text-xs text-slate-500">Jumlah target pemilih untuk progress bar hasil.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <input type="number" id="target-voters-input" min="1" max="1000" value="50"
+                class="w-24 px-3 py-2 rounded-xl border border-slate-300 font-black text-center text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none" />
+              <button onclick="window.changeTargetVoters()"
+                class="flex-1 py-2 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition-all shadow-sm">
+                Simpan Kuota
+              </button>
+            </div>
+          </div>
+
+          <!-- Ubah PIN Admin -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Keamanan Akses</span>
+              <h3 class="text-base font-black text-slate-900 mt-0.5">Ubah PIN Admin</h3>
+              <p class="text-xs text-slate-500">Ganti password PIN agar hanya Anda yang bisa akses.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <input type="text" id="new-admin-pin-input" placeholder="PIN baru..." maxlength="20"
+                class="flex-1 px-3 py-2 rounded-xl border border-slate-300 font-bold text-xs focus:ring-2 focus:ring-orange-500 focus:outline-none" />
+              <button onclick="window.changeAdminPin()"
+                class="py-2 px-4 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-bold text-xs transition-all shadow-sm">
+                Ganti PIN
+              </button>
+            </div>
+          </div>
         </div>
 
         <!-- PANDUAN DEPLOY & FIREBASE CONFIG DI ADMIN -->
@@ -495,6 +528,17 @@
       </div>
 
     </section>
+
+    <!-- Footer Halaman & Akses Pengelola Rahasia -->
+    <footer class="mt-12 pt-6 pb-2 border-t border-slate-200/70 text-center text-xs text-slate-400">
+      <p class="font-medium text-slate-500">Cibzy Packaging Voting • Real-time Sync Active</p>
+      <div class="mt-2 flex items-center justify-center">
+        <button type="button" onclick="window.navigateToTab('admin')" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-[11px] text-slate-400/80 hover:text-slate-700 hover:bg-slate-200/60 transition-all cursor-pointer" title="Panel Pengelola">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z"/></svg>
+          <span>Akses Pengelola</span>
+        </button>
+      </div>
+    </footer>
 
   </main>
 

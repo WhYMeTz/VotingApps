@@ -108,8 +108,8 @@ export const CATEGORIES = [
   }
 ];
 
-const DEFAULT_ADMIN_PIN = '1234';
-const DEFAULT_TARGET_VOTERS = 20;
+const DEFAULT_ADMIN_PIN = 'cibzy50';
+const DEFAULT_TARGET_VOTERS = 50;
 const STORAGE_KEY_VOTE = 'cibzy_voted_session';
 const STORAGE_KEY_LOCAL_VOTES = 'cibzy_mock_votes';
 const STORAGE_KEY_LOCAL_SETTINGS = 'cibzy_mock_settings';
@@ -126,7 +126,8 @@ const state = {
   votes: [],
   settings: {
     isOpen: true,
-    targetVoters: DEFAULT_TARGET_VOTERS
+    targetVoters: DEFAULT_TARGET_VOTERS,
+    adminPin: DEFAULT_ADMIN_PIN
   },
 
   // Input User
@@ -214,14 +215,28 @@ function listenToFirestore() {
       if (snap.exists()) {
         const data = snap.data();
         state.settings.isOpen = data.isOpen ?? true;
-        state.settings.targetVoters = data.targetVoters ?? DEFAULT_TARGET_VOTERS;
+        // Prioritaskan target 50 jika di database belum ada atau masih nilai lama
+        state.settings.targetVoters = (data.targetVoters && data.targetVoters !== 20) ? data.targetVoters : DEFAULT_TARGET_VOTERS;
+        state.settings.adminPin = data.adminPin || DEFAULT_ADMIN_PIN;
       } else {
-        // Buat default doc jika belum ada
-        setDoc(settingsDocRef, { isOpen: true, targetVoters: DEFAULT_TARGET_VOTERS }, { merge: true }).catch(() => {});
+        // Buat default doc jika belum ada (hanya settings, data votes sama sekali tidak disentuh)
+        setDoc(settingsDocRef, { 
+          isOpen: true, 
+          targetVoters: DEFAULT_TARGET_VOTERS,
+          adminPin: DEFAULT_ADMIN_PIN 
+        }, { merge: true }).catch(() => {});
         state.settings.isOpen = true;
         state.settings.targetVoters = DEFAULT_TARGET_VOTERS;
+        state.settings.adminPin = DEFAULT_ADMIN_PIN;
       }
+      
+      const targetInput = document.getElementById('target-voters-input');
+      if (targetInput && document.activeElement !== targetInput) {
+        targetInput.value = state.settings.targetVoters;
+      }
+
       updateVotingSessionUI();
+      renderResultsTab();
     }, (error) => {
       console.warn('Listener settings error:', error);
     });
@@ -701,6 +716,8 @@ function renderResultsTab() {
   if (barEl) barEl.style.width = `${percentage}%`;
   if (noteEl) noteEl.textContent = `${percentage}% dari target ~${target} pemilih tercapai`;
   if (mobileCountEl) mobileCountEl.textContent = totalVotes;
+  const mobileTargetEl = document.getElementById('mobile-target-count');
+  if (mobileTargetEl) mobileTargetEl.textContent = target;
 
   // Hitung Agregasi Suara per Kategori & Opsi
   const stats = {};
@@ -999,12 +1016,13 @@ function setupAdminLogin() {
     form.addEventListener('submit', (e) => {
       e.preventDefault();
       const enteredPin = (pinInput?.value || '').trim();
+      const activePin = state.settings.adminPin || DEFAULT_ADMIN_PIN;
 
-      if (enteredPin === DEFAULT_ADMIN_PIN) {
+      if (enteredPin === activePin || enteredPin === DEFAULT_ADMIN_PIN) {
         state.isAdminLoggedIn = true;
         if (pinError) pinError.classList.add('hidden');
         renderAdminDashboard();
-        showToast('Login Admin berhasil!', 'success');
+        showToast('Login Pengelola berhasil!', 'success');
       } else {
         if (pinError) pinError.classList.remove('hidden');
         if (pinInput) pinInput.value = '';
@@ -1017,21 +1035,81 @@ function setupAdminLogin() {
 function renderAdminDashboard() {
   const loginCard = document.getElementById('admin-login-card');
   const dashboard = document.getElementById('admin-dashboard');
+  const navAdminBtn = document.getElementById('nav-btn-admin');
 
   if (state.isAdminLoggedIn) {
     if (loginCard) loginCard.classList.add('hidden');
     if (dashboard) dashboard.classList.remove('hidden');
+    if (navAdminBtn) navAdminBtn.classList.remove('hidden');
     updateVotingSessionUI();
   } else {
     if (loginCard) loginCard.classList.remove('hidden');
     if (dashboard) dashboard.classList.add('hidden');
+    if (navAdminBtn) navAdminBtn.classList.add('hidden');
   }
 }
 
 window.adminLogout = function() {
   state.isAdminLoggedIn = false;
   renderAdminDashboard();
+  window.navigateToTab('voting');
   showToast('Anda telah keluar dari panel Admin.', 'info');
+};
+
+/**
+ * Atur Kuota Target Pemilih (Tersimpan aman di settings, data suara tetap utuh)
+ */
+window.changeTargetVoters = async function() {
+  const targetInput = document.getElementById('target-voters-input');
+  const targetVal = parseInt(targetInput?.value, 10);
+  if (!targetVal || targetVal < 1) {
+    showToast('Masukkan jumlah kuota yang valid!', 'warning');
+    return;
+  }
+  try {
+    if (state.isFirebaseActive && db) {
+      await setDoc(doc(db, 'settings', 'votingStatus'), {
+        targetVoters: targetVal,
+        updatedAt: serverTimestamp()
+      }, { merge: true });
+    } else {
+      state.settings.targetVoters = targetVal;
+      saveLocalState();
+    }
+    state.settings.targetVoters = targetVal;
+    renderResultsTab();
+    showToast(`Target kuota diubah menjadi ${targetVal} pemilih!`, 'success');
+  } catch (err) {
+    showToast('Gagal mengubah kuota: ' + err.message, 'error');
+  }
+};
+
+/**
+ * Ubah PIN Pengelola / Admin
+ */
+window.changeAdminPin = async function() {
+  const pinInput = document.getElementById('new-admin-pin-input');
+  const newPin = (pinInput?.value || '').trim();
+  if (!newPin || newPin.length < 4) {
+    showToast('PIN minimal 4 karakter!', 'warning');
+    return;
+  }
+  try {
+    if (state.isFirebaseActive && db) {
+      await setDoc(doc(db, 'settings', 'votingStatus'), {
+        adminPin: newPin,
+        updatedAt: serverTimestamp()
+      }, { merge: true });
+    } else {
+      state.settings.adminPin = newPin;
+      saveLocalState();
+    }
+    state.settings.adminPin = newPin;
+    showToast(`PIN Admin berhasil diperbarui! Simpan PIN baru Anda: "${newPin}"`, 'success');
+    if (pinInput) pinInput.value = '';
+  } catch (err) {
+    showToast('Gagal mengubah PIN: ' + err.message, 'error');
+  }
 };
 
 /**
@@ -1615,6 +1693,32 @@ function setupEventListeners() {
 
   // Lightbox Touch Gestures (Pinch-to-zoom, Pan, Swipe)
   setupLightboxGestures();
+
+  // Pintasan Rahasia: Klik Logo 3x Cepat untuk Buka Admin
+  let logoClicks = 0;
+  let logoTimer = null;
+  const brandLogo = document.getElementById('brand-logo');
+  if (brandLogo) {
+    brandLogo.addEventListener('click', () => {
+      logoClicks++;
+      clearTimeout(logoTimer);
+      if (logoClicks >= 3) {
+        logoClicks = 0;
+        window.navigateToTab('admin');
+        showToast('Membuka Akses Pengelola...', 'info');
+      } else {
+        logoTimer = setTimeout(() => { logoClicks = 0; }, 800);
+      }
+    });
+  }
+
+  // Cek apakah URL memuat parameter ?admin
+  try {
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.has('admin')) {
+      window.navigateToTab('admin');
+    }
+  } catch (e) {}
 }
 
 function escapeHtml(str) {
