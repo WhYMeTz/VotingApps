@@ -1,0 +1,1460 @@
+// ============================================================================
+// APP.JS — LOGIKA APLIKASI VOTING DESAIN KEMASAN CIBZY (ES MODULES)
+// ============================================================================
+
+import { firebaseConfig, isFirebaseConfigured } from './firebase-config.js';
+
+// Firebase v11 CDN (Modular SDK)
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
+import {
+  getFirestore,
+  collection,
+  doc,
+  setDoc,
+  addDoc,
+  deleteDoc,
+  onSnapshot,
+  getDocs,
+  serverTimestamp
+} from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
+
+// ============================================================================
+// 1. DEFINISI 4 KATEGORI RASA & OPSI DESAIN KEMASAN
+// ============================================================================
+export const CATEGORIES = [
+  {
+    id: 'butterSweet',
+    name: 'Butter Sweet',
+    shortName: 'Butter Sweet',
+    folder: 'assets/1_Butter_Sweet',
+    filePrefix: 'ButterSweet_Opsi_',
+    optionsCount: 10, // A s/d J
+    options: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J'],
+    theme: {
+      accent: 'amber',
+      headerBg: 'bg-gradient-to-r from-amber-500 to-yellow-500',
+      headerText: 'text-white',
+      badgeBg: 'bg-amber-100 text-amber-900 border-amber-300',
+      activeBorder: 'border-amber-500 ring-2 ring-amber-400/40 bg-amber-50/20',
+      selectedRadio: 'bg-amber-500 border-amber-500 text-white',
+      dotColor: 'bg-amber-500 border-amber-600',
+      progressFill: 'bg-amber-500',
+      cardTag: 'bg-amber-50 text-amber-800',
+      champBorder: 'border-amber-300 bg-amber-50/50',
+    }
+  },
+  {
+    id: 'originalAsin',
+    name: 'Original / Asin / Salted',
+    shortName: 'Original / Asin',
+    folder: 'assets/2_Original_Asin_Salted',
+    filePrefix: 'OriginalAsin_Opsi_',
+    optionsCount: 8, // A s/d H
+    options: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'],
+    theme: {
+      accent: 'blue',
+      headerBg: 'bg-gradient-to-r from-blue-600 to-sky-500',
+      headerText: 'text-white',
+      badgeBg: 'bg-blue-100 text-blue-900 border-blue-300',
+      activeBorder: 'border-blue-600 ring-2 ring-blue-500/40 bg-blue-50/20',
+      selectedRadio: 'bg-blue-600 border-blue-600 text-white',
+      dotColor: 'bg-blue-600 border-blue-700',
+      progressFill: 'bg-blue-600',
+      cardTag: 'bg-blue-50 text-blue-800',
+      champBorder: 'border-blue-300 bg-blue-50/50',
+    }
+  },
+  {
+    id: 'barbeque',
+    name: 'Barbeque',
+    shortName: 'Barbeque',
+    folder: 'assets/3_Barbeque',
+    filePrefix: 'Barbeque_Opsi_',
+    optionsCount: 3, // A s/d C
+    options: ['A', 'B', 'C'],
+    theme: {
+      accent: 'red',
+      headerBg: 'bg-gradient-to-r from-red-600 to-orange-500',
+      headerText: 'text-white',
+      badgeBg: 'bg-red-100 text-red-900 border-red-300',
+      activeBorder: 'border-red-600 ring-2 ring-red-500/40 bg-red-50/20',
+      selectedRadio: 'bg-red-600 border-red-600 text-white',
+      dotColor: 'bg-red-600 border-red-700',
+      progressFill: 'bg-red-600',
+      cardTag: 'bg-red-50 text-red-800',
+      champBorder: 'border-red-300 bg-red-50/50',
+    }
+  },
+  {
+    id: 'spicySmokedBeef',
+    name: 'Spicy Smoked Beef',
+    shortName: 'Spicy Smoked Beef',
+    folder: 'assets/4_Spicy_Smoked_Beef',
+    filePrefix: 'SpicySmokedBeef_Opsi_',
+    optionsCount: 2, // A s/d B
+    options: ['A', 'B'],
+    theme: {
+      accent: 'purple',
+      headerBg: 'bg-gradient-to-r from-purple-600 to-fuchsia-600',
+      headerText: 'text-white',
+      badgeBg: 'bg-purple-100 text-purple-900 border-purple-300',
+      activeBorder: 'border-purple-600 ring-2 ring-purple-500/40 bg-purple-50/20',
+      selectedRadio: 'bg-purple-600 border-purple-600 text-white',
+      dotColor: 'bg-purple-600 border-purple-700',
+      progressFill: 'bg-purple-600',
+      cardTag: 'bg-purple-50 text-purple-800',
+      champBorder: 'border-purple-300 bg-purple-50/50',
+    }
+  }
+];
+
+const DEFAULT_ADMIN_PIN = '1234';
+const DEFAULT_TARGET_VOTERS = 20;
+const STORAGE_KEY_VOTE = 'cibzy_voted_session';
+const STORAGE_KEY_LOCAL_VOTES = 'cibzy_mock_votes';
+const STORAGE_KEY_LOCAL_SETTINGS = 'cibzy_mock_settings';
+
+// ============================================================================
+// 2. STATE APLIKASI
+// ============================================================================
+const state = {
+  activeTab: 'voting', // 'voting' | 'results' | 'admin'
+  isAdminLoggedIn: false,
+  isFirebaseActive: false,
+  
+  // Data dari Firestore
+  votes: [],
+  settings: {
+    isOpen: true,
+    targetVoters: DEFAULT_TARGET_VOTERS
+  },
+
+  // Input User
+  voterName: '',
+  selectedChoices: {
+    butterSweet: null,
+    originalAsin: null,
+    barbeque: null,
+    spicySmokedBeef: null
+  },
+
+  // Lightbox State
+  lightbox: {
+    isOpen: false,
+    catIndex: 0,
+    optIndex: 0
+  }
+};
+
+let db = null;
+let unsubscribeVotes = null;
+let unsubscribeSettings = null;
+
+// ============================================================================
+// 3. INISIALISASI & FIREBASE INTEGRATION
+// ============================================================================
+async function initApp() {
+  const loadingEl = document.getElementById('app-loading');
+  const demoBanner = document.getElementById('firebase-demo-banner');
+
+  // Cek apakah konfigurasi Firebase valid
+  if (isFirebaseConfigured(firebaseConfig)) {
+    try {
+      const app = initializeApp(firebaseConfig);
+      db = getFirestore(app);
+      state.isFirebaseActive = true;
+      demoBanner.classList.add('hidden');
+      listenToFirestore();
+    } catch (err) {
+      console.warn('Gagal inisialisasi Firebase, beralih ke local storage mode:', err);
+      showToast('Koneksi Firebase bermasalah. Menggunakan penyimpanan lokal.', 'warning');
+      initLocalMode();
+    }
+  } else {
+    // Mode demo lokal
+    demoBanner.classList.remove('hidden');
+    initLocalMode();
+  }
+
+  // Render Struktur Kategori Voting
+  renderVotingCategories();
+  
+  // Setup Event Listeners
+  setupEventListeners();
+
+  // Cek Status LocalStorage (Anti Double-Vote Sederhana)
+  checkLocalVotedStatus();
+
+  // Sembunyikan Loading Screen
+  if (loadingEl) loadingEl.classList.add('hidden');
+
+  // Buka Tab Awal (Voting)
+  navigateToTab('voting');
+}
+
+/**
+ * Setup Real-time Listener ke Firestore (Collection `votes` & Doc `settings/votingStatus`)
+ */
+function listenToFirestore() {
+  if (!db) return;
+
+  // 1. Listener Settings Sesi
+  try {
+    const settingsDocRef = doc(db, 'settings', 'votingStatus');
+    unsubscribeSettings = onSnapshot(settingsDocRef, (snap) => {
+      if (snap.exists()) {
+        const data = snap.data();
+        state.settings.isOpen = data.isOpen ?? true;
+        state.settings.targetVoters = data.targetVoters ?? DEFAULT_TARGET_VOTERS;
+      } else {
+        // Buat default doc jika belum ada
+        setDoc(settingsDocRef, { isOpen: true, targetVoters: DEFAULT_TARGET_VOTERS }, { merge: true }).catch(() => {});
+        state.settings.isOpen = true;
+        state.settings.targetVoters = DEFAULT_TARGET_VOTERS;
+      }
+      updateVotingSessionUI();
+    }, (error) => {
+      console.warn('Listener settings error:', error);
+    });
+  } catch (e) {
+    console.error('Error attaching settings listener:', e);
+  }
+
+  // 2. Listener Votes (Real-time snapshot)
+  try {
+    const votesColRef = collection(db, 'votes');
+    unsubscribeVotes = onSnapshot(votesColRef, (snapshot) => {
+      const votesList = [];
+      snapshot.forEach((docSnap) => {
+        const d = docSnap.data();
+        votesList.push({
+          id: docSnap.id,
+          voterName: d.voterName || 'Anonim',
+          choices: d.choices || {},
+          createdAt: d.createdAt ? (d.createdAt.toDate ? d.createdAt.toDate() : new Date(d.createdAt)) : new Date()
+        });
+      });
+
+      // Sort DESC berdasarkan waktu
+      votesList.sort((a, b) => b.createdAt - a.createdAt);
+      state.votes = votesList;
+
+      // Update UI Hasil & Nav
+      renderResultsTab();
+      updateHeaderBadges();
+    }, (error) => {
+      console.error('Error Firestore onSnapshot votes:', error);
+      showToast('Gagal memuat snapshot votes real-time: ' + error.message, 'error');
+    });
+  } catch (e) {
+    console.error('Error attaching votes listener:', e);
+  }
+}
+
+/**
+ * Fallback In-Memory / LocalStorage Mode jika Firebase belum dipasang
+ */
+function initLocalMode() {
+  state.isFirebaseActive = false;
+  
+  // Baca settings lokal
+  try {
+    const savedSettings = localStorage.getItem(STORAGE_KEY_LOCAL_SETTINGS);
+    if (savedSettings) {
+      state.settings = JSON.parse(savedSettings);
+    }
+  } catch (e) {}
+
+  // Baca votes lokal
+  try {
+    const savedVotes = localStorage.getItem(STORAGE_KEY_LOCAL_VOTES);
+    if (savedVotes) {
+      const parsed = JSON.parse(savedVotes);
+      state.votes = parsed.map(v => ({
+        ...v,
+        createdAt: new Date(v.createdAt)
+      }));
+    }
+  } catch (e) {}
+
+  updateVotingSessionUI();
+  renderResultsTab();
+  updateHeaderBadges();
+}
+
+function saveLocalState() {
+  try {
+    localStorage.setItem(STORAGE_KEY_LOCAL_SETTINGS, JSON.stringify(state.settings));
+    localStorage.setItem(STORAGE_KEY_LOCAL_VOTES, JSON.stringify(state.votes));
+  } catch (e) {}
+}
+
+// ============================================================================
+// 4. RENDERING TAB VOTING
+// ============================================================================
+
+/**
+ * Buat elemen kartu desain untuk tiap kategori rasa
+ */
+function renderVotingCategories() {
+  const container = document.getElementById('voting-categories-container');
+  if (!container) return;
+
+  container.innerHTML = CATEGORIES.map((cat, catIdx) => {
+    return `
+      <section id="cat-${cat.id}" class="bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden transition-all scroll-mt-24">
+        <!-- Header Kategori -->
+        <div class="${cat.theme.headerBg} p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 shadow-sm">
+          <div class="flex items-center gap-3">
+            <span class="w-8 h-8 rounded-xl bg-white/20 backdrop-blur-md flex items-center justify-center text-white font-black text-sm">
+              0${catIdx + 1}
+            </span>
+            <div>
+              <h3 class="text-base sm:text-lg font-black text-white leading-snug">
+                Rasa: ${escapeHtml(cat.name)}
+              </h3>
+              <p class="text-xs text-white/85 font-medium">Tersedia ${cat.optionsCount} varian kemasan (${cat.options[0]} s/d ${cat.options[cat.options.length - 1]})</p>
+            </div>
+          </div>
+          <!-- Status Pilihan Badge -->
+          <div id="choice-status-${cat.id}" class="self-start sm:self-auto px-3 py-1 rounded-full text-xs font-bold bg-black/20 text-white backdrop-blur-sm">
+            Belum Dipilih
+          </div>
+        </div>
+
+        <!-- Grid Kartu Desain Kemasan -->
+        <div class="p-4 sm:p-6">
+          <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4">
+            ${cat.options.map((optLetter, optIdx) => {
+              const imagePath = `${cat.folder}/${cat.filePrefix}${optLetter}.jpeg`;
+              const isSelected = state.selectedChoices[cat.id] === optLetter;
+
+              return `
+                <div 
+                  id="card-${cat.id}-${optLetter}"
+                  onclick="window.selectChoice('${cat.id}', '${optLetter}')"
+                  class="group relative bg-slate-50 hover:bg-white rounded-2xl border ${isSelected ? cat.theme.activeBorder : 'border-slate-200'} p-2.5 sm:p-3 flex flex-col cursor-pointer transition-all duration-200 hover:shadow-md hover:border-slate-300"
+                >
+                  <!-- Badge Label Opsi -->
+                  <div class="flex items-center justify-between gap-1 mb-2">
+                    <span class="inline-flex items-center justify-center px-2 py-0.5 rounded-lg text-xs font-black ${isSelected ? cat.theme.selectedRadio : cat.theme.badgeBg}">
+                      Opsi ${optLetter}
+                    </span>
+                    <!-- Tombol Zoom / Lightbox -->
+                    <button 
+                      type="button"
+                      onclick="window.openLightbox(${catIdx}, ${optIdx}, event)"
+                      class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/80 transition-colors"
+                      title="Perbesar gambar"
+                    >
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607zM10.5 7.5v6m3-3h-6" />
+                      </svg>
+                    </button>
+                  </div>
+
+                  <!-- Container Gambar Kemasan -->
+                  <div class="relative aspect-[3/4] bg-white rounded-xl overflow-hidden flex items-center justify-center p-1.5 mb-2.5 border border-slate-100">
+                    <img 
+                      src="${imagePath}" 
+                      alt="${cat.name} Opsi ${optLetter}" 
+                      loading="lazy"
+                      onerror="window.handleImageError(this, '${escapeHtml(cat.name)}', '${optLetter}')"
+                      class="w-full h-full object-contain transition-transform duration-200 group-hover:scale-105"
+                    />
+                  </div>
+
+                  <!-- Radio Selector Visual -->
+                  <div class="mt-auto pt-1 flex items-center justify-between text-xs font-semibold">
+                    <span class="text-slate-500 group-hover:text-slate-800 text-[11px] sm:text-xs">
+                      ${isSelected ? 'Dipilih' : 'Pilih Opsi'}
+                    </span>
+                    <div class="w-4 h-4 rounded-full border flex items-center justify-center transition-all ${
+                      isSelected 
+                        ? `${cat.theme.dotColor} text-white` 
+                        : 'border-slate-300 bg-white group-hover:border-slate-400'
+                    }">
+                      ${isSelected ? '<svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>' : ''}
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      </section>
+    `;
+  }).join('');
+}
+
+/**
+ * Error handler jika gambar di assets/ belum di-copy oleh user
+ */
+window.handleImageError = function(imgElement, catName, optLetter) {
+  // Gantikan dengan SVG placeholder cantik
+  const placeholderSvg = `
+    <svg xmlns="http://www.w3.org/2000/svg" width="200" height="260" viewBox="0 0 200 260" fill="none">
+      <rect width="200" height="260" rx="12" fill="#F8FAFC"/>
+      <rect x="20" y="20" width="160" height="220" rx="8" stroke="#E2E8F0" stroke-width="2" stroke-dasharray="4 4" fill="#FFFFFF"/>
+      <circle cx="100" cy="95" r="32" fill="#FEF3C7"/>
+      <text x="100" y="105" font-family="Inter, sans-serif" font-size="28" font-weight="900" fill="#D97706" text-anchor="middle">${optLetter}</text>
+      <text x="100" y="150" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#334155" text-anchor="middle">Opsi ${optLetter}</text>
+      <text x="100" y="170" font-family="Inter, sans-serif" font-size="10" font-weight="500" fill="#94A3B8" text-anchor="middle">${catName.substring(0, 18)}</text>
+      <rect x="40" y="195" width="120" height="22" rx="6" fill="#F1F5F9"/>
+      <text x="100" y="210" font-family="Inter, sans-serif" font-size="9" font-weight="600" fill="#64748B" text-anchor="middle">File .jpeg di assets/</text>
+    </svg>
+  `;
+  imgElement.onerror = null;
+  imgElement.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(placeholderSvg);
+};
+
+/**
+ * Pemilihan Opsi pada Kategori
+ */
+window.selectChoice = function(catId, optLetter) {
+  state.selectedChoices[catId] = optLetter;
+  updateCategoryCardStyles(catId);
+  updateStickyBar();
+};
+
+/**
+ * Refresh visual border dan checkmark pada kategori terkait
+ */
+function updateCategoryCardStyles(catId) {
+  const cat = CATEGORIES.find(c => c.id === catId);
+  if (!cat) return;
+
+  const currentSelection = state.selectedChoices[catId];
+
+  // Update badge di header kategori
+  const headerStatusEl = document.getElementById(`choice-status-${catId}`);
+  if (headerStatusEl) {
+    if (currentSelection) {
+      headerStatusEl.textContent = `✓ Opsi ${currentSelection} Dipilih`;
+      headerStatusEl.className = `self-start sm:self-auto px-3 py-1 rounded-full text-xs font-black bg-white text-slate-900 shadow-sm`;
+    } else {
+      headerStatusEl.textContent = 'Belum Dipilih';
+      headerStatusEl.className = `self-start sm:self-auto px-3 py-1 rounded-full text-xs font-bold bg-black/20 text-white backdrop-blur-sm`;
+    }
+  }
+
+  // Update kartu dalam kategori
+  cat.options.forEach((optLetter) => {
+    const cardEl = document.getElementById(`card-${catId}-${optLetter}`);
+    if (!cardEl) return;
+
+    const isSelected = currentSelection === optLetter;
+    if (isSelected) {
+      cardEl.className = `group relative bg-white rounded-2xl border ${cat.theme.activeBorder} p-2.5 sm:p-3 flex flex-col cursor-pointer transition-all duration-200 shadow-md`;
+    } else {
+      cardEl.className = `group relative bg-slate-50 hover:bg-white rounded-2xl border border-slate-200 p-2.5 sm:p-3 flex flex-col cursor-pointer transition-all duration-200 hover:shadow-md hover:border-slate-300`;
+    }
+
+    // Update label text & radio icon
+    const radioContainer = cardEl.querySelector('.pt-1');
+    if (radioContainer) {
+      radioContainer.innerHTML = `
+        <span class="text-slate-500 group-hover:text-slate-800 text-[11px] sm:text-xs">
+          ${isSelected ? 'Dipilih' : 'Pilih Opsi'}
+        </span>
+        <div class="w-4 h-4 rounded-full border flex items-center justify-center transition-all ${
+          isSelected 
+            ? `${cat.theme.dotColor} text-white` 
+            : 'border-slate-300 bg-white group-hover:border-slate-400'
+        }">
+          ${isSelected ? '<svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>' : ''}
+        </div>
+      `;
+    }
+  });
+}
+
+/**
+ * Update Status Bar Sticky di Bawah Layar
+ */
+function updateStickyBar() {
+  const stickyBar = document.getElementById('voting-sticky-bar');
+  if (!stickyBar) return;
+
+  // Cek apakah voting sedang aktif
+  if (state.activeTab !== 'voting' || hasUserAlreadyVoted() || !state.settings.isOpen) {
+    stickyBar.classList.add('hidden');
+    return;
+  }
+
+  stickyBar.classList.remove('hidden');
+
+  let chosenCount = 0;
+  CATEGORIES.forEach((cat) => {
+    const isChosen = Boolean(state.selectedChoices[cat.id]);
+    if (isChosen) chosenCount++;
+
+    const dot = document.getElementById(`dot-${cat.id}`);
+    if (dot) {
+      if (isChosen) {
+        dot.className = `w-3 h-3 rounded-full ${cat.theme.dotColor} transition-all scale-110`;
+      } else {
+        dot.className = `w-3 h-3 rounded-full bg-slate-200 border border-slate-300 transition-colors`;
+      }
+    }
+  });
+
+  const progressText = document.getElementById('sticky-progress-text');
+  const hintText = document.getElementById('sticky-hint-text');
+  const submitBtn = document.getElementById('btn-submit-voting');
+
+  if (progressText) progressText.textContent = `${chosenCount} / 4 Kategori Dipilih`;
+
+  const voterName = (document.getElementById('voter-name-input')?.value || '').trim();
+  const allCategoriesChosen = chosenCount === 4;
+  const isNameFilled = voterName.length >= 2;
+
+  if (submitBtn) {
+    if (allCategoriesChosen && isNameFilled) {
+      submitBtn.removeAttribute('disabled');
+      if (hintText) hintText.textContent = 'Semua lengkap! Klik tombol kirim untuk submit.';
+    } else {
+      submitBtn.setAttribute('disabled', 'true');
+      if (hintText) {
+        if (!isNameFilled && allCategoriesChosen) {
+          hintText.textContent = 'Mohon isi nama pemilih di bagian atas.';
+        } else if (!allCategoriesChosen) {
+          const unchosen = CATEGORIES.filter(c => !state.selectedChoices[c.id]).map(c => c.shortName).join(', ');
+          hintText.textContent = `Belum dipilih: ${unchosen}`;
+        }
+      }
+    }
+  }
+}
+
+// ============================================================================
+// 5. PROSES SUBMIT VOTING (ANTI DOUBLE-VOTE & REAL-TIME FIRESTORE)
+// ============================================================================
+window.submitAllVotes = async function() {
+  const nameInput = document.getElementById('voter-name-input');
+  const nameError = document.getElementById('voter-name-error');
+  const voterName = (nameInput?.value || '').trim();
+
+  // Validasi Nama
+  if (!voterName || voterName.length < 2) {
+    if (nameError) nameError.classList.remove('hidden');
+    nameInput?.focus();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    showToast('Silakan masukkan nama Anda terlebih dahulu.', 'warning');
+    return;
+  } else {
+    if (nameError) nameError.classList.add('hidden');
+  }
+
+  // Validasi 4 Kategori
+  const unselectedCats = CATEGORIES.filter(c => !state.selectedChoices[c.id]);
+  if (unselectedCats.length > 0) {
+    showToast(`Mohon pilih desain untuk: ${unselectedCats.map(c => c.name).join(', ')}`, 'warning');
+    const firstUnselectedEl = document.getElementById(`cat-${unselectedCats[0].id}`);
+    if (firstUnselectedEl) firstUnselectedEl.scrollIntoView({ behavior: 'smooth' });
+    return;
+  }
+
+  // Cek Status Sesi
+  if (!state.settings.isOpen) {
+    showToast('Maaf, sesi voting sudah ditutup oleh Admin.', 'error');
+    return;
+  }
+
+  const submitBtn = document.getElementById('btn-submit-voting');
+  const submitLabel = document.getElementById('btn-submit-label');
+
+  // Loading State tombol submit
+  if (submitBtn) submitBtn.setAttribute('disabled', 'true');
+  if (submitLabel) submitLabel.textContent = 'Mengirim voting...';
+
+  const votePayload = {
+    voterName: voterName,
+    choices: {
+      butterSweet: state.selectedChoices.butterSweet,
+      originalAsin: state.selectedChoices.originalAsin,
+      barbeque: state.selectedChoices.barbeque,
+      spicySmokedBeef: state.selectedChoices.spicySmokedBeef
+    },
+    createdAt: new Date()
+  };
+
+  try {
+    if (state.isFirebaseActive && db) {
+      // Simpan ke Firestore
+      await addDoc(collection(db, 'votes'), {
+        ...votePayload,
+        createdAt: serverTimestamp()
+      });
+    } else {
+      // Simpan ke local mock votes
+      votePayload.id = 'vote_' + Date.now();
+      state.votes.unshift(votePayload);
+      saveLocalState();
+      renderResultsTab();
+      updateHeaderBadges();
+    }
+
+    // Simpan status pemilih di localStorage (Anti Double-Vote Sederhana)
+    const voteRecord = {
+      voterName: voterName,
+      choices: votePayload.choices,
+      votedAt: new Date().toISOString()
+    };
+    localStorage.setItem(STORAGE_KEY_VOTE, JSON.stringify(voteRecord));
+
+    showToast(`Terima kasih, ${voterName}! Voting Anda berhasil disimpan.`, 'success');
+
+    // Tampilkan banner sudah memilih & buka Tab Hasil
+    checkLocalVotedStatus();
+    navigateToTab('results');
+
+  } catch (err) {
+    console.error('Error saat submit voting:', err);
+    showToast('Gagal mengirim voting: ' + err.message, 'error');
+  } finally {
+    if (submitBtn) submitBtn.removeAttribute('disabled');
+    if (submitLabel) submitLabel.textContent = 'Kirim Semua Voting';
+    updateStickyBar();
+  }
+};
+
+/**
+ * Cek apakah browser ini sudah vote
+ */
+function hasUserAlreadyVoted() {
+  try {
+    return Boolean(localStorage.getItem(STORAGE_KEY_VOTE));
+  } catch (e) {
+    return false;
+  }
+}
+
+function checkLocalVotedStatus() {
+  const alreadyVotedBanner = document.getElementById('already-voted-banner');
+  const votingFormSection = document.getElementById('voting-form-section');
+  const detailEl = document.getElementById('already-voted-detail');
+
+  if (hasUserAlreadyVoted()) {
+    try {
+      const record = JSON.parse(localStorage.getItem(STORAGE_KEY_VOTE));
+      if (alreadyVotedBanner) alreadyVotedBanner.classList.remove('hidden');
+      if (votingFormSection) votingFormSection.classList.add('opacity-40', 'pointer-events-none');
+      if (detailEl && record) {
+        detailEl.textContent = `Atas nama "${record.voterName}". Pilihan Anda: Butter Sweet (${record.choices.butterSweet}), Original (${record.choices.originalAsin}), BBQ (${record.choices.barbeque}), Spicy Beef (${record.choices.spicySmokedBeef}).`;
+      }
+    } catch (e) {
+      if (alreadyVotedBanner) alreadyVotedBanner.classList.remove('hidden');
+    }
+  } else {
+    if (alreadyVotedBanner) alreadyVotedBanner.classList.add('hidden');
+    if (votingFormSection) votingFormSection.classList.remove('opacity-40', 'pointer-events-none');
+  }
+  updateStickyBar();
+}
+
+/**
+ * Reset vote record user di browser (untuk testing)
+ */
+window.clearUserVoteRecord = function() {
+  try {
+    localStorage.removeItem(STORAGE_KEY_VOTE);
+    state.selectedChoices = { butterSweet: null, originalAsin: null, barbeque: null, spicySmokedBeef: null };
+    CATEGORIES.forEach(c => updateCategoryCardStyles(c.id));
+    checkLocalVotedStatus();
+    showToast('Status vote Anda telah di-reset. Anda dapat memilih kembali.', 'info');
+  } catch (e) {}
+};
+
+// ============================================================================
+// 6. RENDERING TAB HASIL (REAL-TIME SNAPSHOT)
+// ============================================================================
+function renderResultsTab() {
+  const totalVotes = state.votes.length;
+  const target = state.settings.targetVoters || DEFAULT_TARGET_VOTERS;
+  const percentage = Math.min(100, Math.round((totalVotes / target) * 100));
+
+  // Progress Bar & Ratio
+  const ratioEl = document.getElementById('results-voters-ratio');
+  const barEl = document.getElementById('results-progress-bar');
+  const noteEl = document.getElementById('results-progress-note');
+  const mobileCountEl = document.getElementById('mobile-voter-count');
+
+  if (ratioEl) ratioEl.textContent = `${totalVotes} / ${target} Orang Sudah Memilih`;
+  if (barEl) barEl.style.width = `${percentage}%`;
+  if (noteEl) noteEl.textContent = `${percentage}% dari target ~${target} pemilih tercapai`;
+  if (mobileCountEl) mobileCountEl.textContent = totalVotes;
+
+  // Hitung Agregasi Suara per Kategori & Opsi
+  const stats = {};
+  CATEGORIES.forEach((cat) => {
+    stats[cat.id] = {};
+    cat.options.forEach((opt) => {
+      stats[cat.id][opt] = 0;
+    });
+  });
+
+  state.votes.forEach((v) => {
+    if (v.choices) {
+      CATEGORIES.forEach((cat) => {
+        const choice = v.choices[cat.id];
+        if (choice && stats[cat.id][choice] !== undefined) {
+          stats[cat.id][choice]++;
+        }
+      });
+    }
+  });
+
+  // 1. Render 4 Kartu Juara 1 Sementara
+  renderLeaderCards(stats, totalVotes);
+
+  // 2. Render Peringkat Lengkap per Rasa
+  renderRankingsList(stats, totalVotes);
+
+  // 3. Render Tabel Pemilih
+  renderVotersList();
+}
+
+/**
+ * Render 4 Kartu Juara 1 Sementara
+ */
+function renderLeaderCards(stats, totalVotes) {
+  const container = document.getElementById('results-leaders-grid');
+  if (!container) return;
+
+  container.innerHTML = CATEGORIES.map((cat) => {
+    const catStats = stats[cat.id];
+    
+    // Cari perolehan suara terbanyak
+    let maxVotes = 0;
+    let leaders = [];
+
+    cat.options.forEach((opt) => {
+      const count = catStats[opt] || 0;
+      if (count > maxVotes) {
+        maxVotes = count;
+        leaders = [opt];
+      } else if (count === maxVotes && maxVotes > 0) {
+        leaders.push(opt);
+      }
+    });
+
+    const hasVotes = maxVotes > 0;
+    const champOption = hasVotes ? leaders[0] : '-';
+    const isTie = leaders.length > 1;
+    const champPercent = (hasVotes && totalVotes > 0) ? Math.round((maxVotes / totalVotes) * 100) : 0;
+    const champImagePath = hasVotes ? `${cat.folder}/${cat.filePrefix}${champOption}.jpeg` : '';
+
+    return `
+      <div class="bg-white rounded-3xl border ${hasVotes ? cat.theme.champBorder : 'border-slate-200'} p-4 sm:p-5 shadow-sm flex flex-col justify-between transition-all hover:shadow-md">
+        <!-- Header Kartu -->
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-black ${cat.theme.badgeBg}">
+              ${escapeHtml(cat.shortName)}
+            </span>
+            <span class="text-xs font-extrabold ${hasVotes ? 'text-amber-500' : 'text-slate-400'} flex items-center gap-1">
+              👑 ${hasVotes ? (isTie ? 'Seri' : 'Juara 1') : 'Belum Ada'}
+            </span>
+          </div>
+
+          <!-- Thumbnail Gambar Juara -->
+          <div class="relative aspect-[4/3] bg-slate-50 rounded-2xl overflow-hidden flex items-center justify-center p-2 mb-3 border border-slate-100">
+            ${hasVotes ? `
+              <img 
+                src="${champImagePath}" 
+                alt="${cat.name} Opsi ${champOption}" 
+                onerror="window.handleImageError(this, '${escapeHtml(cat.name)}', '${champOption}')"
+                class="w-full h-full object-contain"
+              />
+              <span class="absolute top-2 right-2 px-2 py-0.5 rounded-md text-xs font-black bg-slate-900 text-white shadow-sm">
+                Opsi ${champOption}
+              </span>
+            ` : `
+              <div class="text-center text-slate-300">
+                <svg class="w-10 h-10 mx-auto mb-1" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
+                </svg>
+                <span class="text-[11px] font-semibold text-slate-400">Menunggu Suara</span>
+              </div>
+            `}
+          </div>
+        </div>
+
+        <!-- Detail Suara Juara -->
+        <div class="border-t border-slate-100 pt-3">
+          <div class="flex items-baseline justify-between">
+            <span class="text-xl font-black text-slate-900">
+              ${hasVotes ? `Opsi ${leaders.join(' & ')}` : 'Belum Memilih'}
+            </span>
+            <span class="text-xs font-black ${cat.theme.cardTag} px-2 py-0.5 rounded-full">
+              ${maxVotes} Suara (${champPercent}%)
+            </span>
+          </div>
+          <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden mt-2">
+            <div class="${cat.theme.progressFill} h-full rounded-full transition-all duration-500" style="width: ${champPercent}%"></div>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+/**
+ * Render Peringkat Lengkap per Rasa (Diurutkan dari Suara Terbanyak)
+ */
+function renderRankingsList(stats, totalVotes) {
+  const container = document.getElementById('results-rankings-container');
+  if (!container) return;
+
+  container.innerHTML = CATEGORIES.map((cat) => {
+    const catStats = stats[cat.id];
+    
+    // Siapkan list opsi terurut DESC
+    const sortedOptions = [...cat.options].map((opt) => {
+      const votesCount = catStats[opt] || 0;
+      const pct = totalVotes > 0 ? Math.round((votesCount / totalVotes) * 100) : 0;
+      return { opt, count: votesCount, percentage: pct };
+    }).sort((a, b) => b.count - a.count);
+
+    return `
+      <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
+          <div class="flex items-center gap-2.5">
+            <span class="w-3 h-3 rounded-full ${cat.theme.dotColor}"></span>
+            <h4 class="font-black text-base text-slate-900">${escapeHtml(cat.name)}</h4>
+          </div>
+          <span class="text-xs font-bold text-slate-400">${cat.optionsCount} Varian</span>
+        </div>
+
+        <div class="space-y-3">
+          ${sortedOptions.map((item, rankIdx) => {
+            const isLeader = rankIdx === 0 && item.count > 0;
+            return `
+              <div class="flex items-center gap-3">
+                <!-- Peringkat # -->
+                <span class="w-6 text-center text-xs font-extrabold ${isLeader ? 'text-amber-600 font-black' : 'text-slate-400'}">
+                  ${isLeader ? '🏆' : `#${rankIdx + 1}`}
+                </span>
+
+                <!-- Label Opsi -->
+                <span class="w-16 text-xs font-black text-slate-800 shrink-0">
+                  Opsi ${item.opt}
+                </span>
+
+                <!-- Progress Bar Suara -->
+                <div class="flex-1 bg-slate-100 rounded-full h-3 overflow-hidden">
+                  <div class="${cat.theme.progressFill} h-full rounded-full transition-all duration-500" style="width: ${item.percentage}%"></div>
+                </div>
+
+                <!-- Info Suara & % -->
+                <div class="w-20 text-right shrink-0">
+                  <span class="text-xs font-extrabold text-slate-900">${item.count}</span>
+                  <span class="text-[11px] text-slate-400">(${item.percentage}%)</span>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+/**
+ * Render Tabel Nama Pemilih
+ */
+function renderVotersList() {
+  const emptyEl = document.getElementById('voters-list-empty');
+  const tableWrapperEl = document.getElementById('voters-list-table-wrapper');
+  const tbodyEl = document.getElementById('voters-list-tbody');
+  const counterEl = document.getElementById('voter-list-counter');
+
+  if (counterEl) counterEl.textContent = `Total ${state.votes.length} Pemilih`;
+
+  if (state.votes.length === 0) {
+    if (emptyEl) emptyEl.classList.remove('hidden');
+    if (tableWrapperEl) tableWrapperEl.classList.add('hidden');
+    return;
+  }
+
+  if (emptyEl) emptyEl.classList.add('hidden');
+  if (tableWrapperEl) tableWrapperEl.classList.remove('hidden');
+
+  if (tbodyEl) {
+    tbodyEl.innerHTML = state.votes.map((v, idx) => {
+      const dateStr = formatDateTime(v.createdAt);
+      return `
+        <tr class="hover:bg-slate-50/80 transition-colors">
+          <td class="py-3 px-3 font-bold text-slate-400">${idx + 1}</td>
+          <td class="py-3 px-3 font-black text-slate-900">
+            ${escapeHtml(v.voterName)}
+          </td>
+          <td class="py-3 px-3 text-slate-500 font-medium text-xs">
+            ${dateStr}
+          </td>
+          <td class="py-3 px-3 text-right">
+            <div class="flex items-center justify-end gap-1.5 flex-wrap">
+              <span class="px-2 py-0.5 rounded-md text-[10px] font-black bg-amber-100 text-amber-800" title="Butter Sweet">
+                BS: ${v.choices?.butterSweet || '-'}
+              </span>
+              <span class="px-2 py-0.5 rounded-md text-[10px] font-black bg-blue-100 text-blue-800" title="Original / Asin">
+                Ori: ${v.choices?.originalAsin || '-'}
+              </span>
+              <span class="px-2 py-0.5 rounded-md text-[10px] font-black bg-red-100 text-red-800" title="Barbeque">
+                BBQ: ${v.choices?.barbeque || '-'}
+              </span>
+              <span class="px-2 py-0.5 rounded-md text-[10px] font-black bg-purple-100 text-purple-800" title="Spicy Smoked Beef">
+                Spicy: ${v.choices?.spicySmokedBeef || '-'}
+              </span>
+            </div>
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+}
+
+function updateHeaderBadges() {
+  const countBadge = document.getElementById('nav-badge-count');
+  if (countBadge) countBadge.textContent = state.votes.length;
+
+  const mobileCountEl = document.getElementById('mobile-voter-count');
+  if (mobileCountEl) mobileCountEl.textContent = state.votes.length;
+}
+
+function updateVotingSessionUI() {
+  const isOpen = state.settings.isOpen;
+  const headerStatusEl = document.getElementById('header-voting-status');
+  const closedBannerEl = document.getElementById('voting-closed-banner');
+  const adminStatusTitleEl = document.getElementById('admin-session-status-title');
+  const adminToggleBtn = document.getElementById('admin-toggle-session-btn');
+  const adminToggleText = document.getElementById('admin-toggle-btn-text');
+
+  if (headerStatusEl) {
+    if (isOpen) {
+      headerStatusEl.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200';
+      headerStatusEl.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> Voting Dibuka';
+    } else {
+      headerStatusEl.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-100 text-red-800 border border-red-200';
+      headerStatusEl.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-red-500"></span> Voting Ditutup';
+    }
+  }
+
+  if (closedBannerEl) {
+    if (isOpen) {
+      closedBannerEl.classList.add('hidden');
+    } else {
+      closedBannerEl.classList.remove('hidden');
+    }
+  }
+
+  if (adminStatusTitleEl) {
+    adminStatusTitleEl.textContent = isOpen ? 'Voting Sedang Dibuka' : 'Voting Sedang Ditutup';
+  }
+
+  if (adminToggleBtn && adminToggleText) {
+    if (isOpen) {
+      adminToggleBtn.className = 'w-full py-2.5 px-4 rounded-xl font-bold text-xs transition-all text-white bg-red-600 hover:bg-red-700 shadow-sm flex items-center justify-center gap-2';
+      adminToggleText.textContent = 'Tutup Sesi Voting';
+    } else {
+      adminToggleBtn.className = 'w-full py-2.5 px-4 rounded-xl font-bold text-xs transition-all text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm flex items-center justify-center gap-2';
+      adminToggleText.textContent = 'Buka Kembali Sesi Voting';
+    }
+  }
+
+  updateStickyBar();
+}
+
+// ============================================================================
+// 7. TAB ADMIN & KONTROL (PIN PROTECTED)
+// ============================================================================
+
+/**
+ * Handle form login PIN Admin
+ */
+function setupAdminLogin() {
+  const form = document.getElementById('admin-login-form');
+  const pinInput = document.getElementById('admin-pin-input');
+  const pinError = document.getElementById('admin-pin-error');
+
+  if (form) {
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const enteredPin = (pinInput?.value || '').trim();
+
+      if (enteredPin === DEFAULT_ADMIN_PIN) {
+        state.isAdminLoggedIn = true;
+        if (pinError) pinError.classList.add('hidden');
+        renderAdminDashboard();
+        showToast('Login Admin berhasil!', 'success');
+      } else {
+        if (pinError) pinError.classList.remove('hidden');
+        if (pinInput) pinInput.value = '';
+        pinInput?.focus();
+      }
+    });
+  }
+}
+
+function renderAdminDashboard() {
+  const loginCard = document.getElementById('admin-login-card');
+  const dashboard = document.getElementById('admin-dashboard');
+
+  if (state.isAdminLoggedIn) {
+    if (loginCard) loginCard.classList.add('hidden');
+    if (dashboard) dashboard.classList.remove('hidden');
+    updateVotingSessionUI();
+  } else {
+    if (loginCard) loginCard.classList.remove('hidden');
+    if (dashboard) dashboard.classList.add('hidden');
+  }
+}
+
+window.adminLogout = function() {
+  state.isAdminLoggedIn = false;
+  renderAdminDashboard();
+  showToast('Anda telah keluar dari panel Admin.', 'info');
+};
+
+/**
+ * Toggle Status Buka / Tutup Sesi Voting
+ */
+window.toggleVotingSession = async function() {
+  const newStatus = !state.settings.isOpen;
+
+  try {
+    if (state.isFirebaseActive && db) {
+      await setDoc(doc(db, 'settings', 'votingStatus'), {
+        isOpen: newStatus,
+        targetVoters: state.settings.targetVoters || DEFAULT_TARGET_VOTERS,
+        updatedAt: serverTimestamp()
+      }, { merge: true });
+    } else {
+      state.settings.isOpen = newStatus;
+      saveLocalState();
+      updateVotingSessionUI();
+    }
+
+    showToast(newStatus ? 'Sesi voting berhasil dibuka!' : 'Sesi voting berhasil ditutup.', 'info');
+  } catch (err) {
+    console.error('Gagal toggle sesi voting:', err);
+    showToast('Gagal mengubah status sesi: ' + err.message, 'error');
+  }
+};
+
+/**
+ * Export Hasil ke CSV (Rekap per Rasa & Detail Siapa Memilih Apa)
+ */
+window.exportResultsToCSV = function() {
+  if (state.votes.length === 0) {
+    showToast('Belum ada data voting untuk di-export.', 'warning');
+    return;
+  }
+
+  // 1. Rekap Suara per Kategori & Opsi
+  const stats = {};
+  CATEGORIES.forEach((cat) => {
+    stats[cat.id] = {};
+    cat.options.forEach((opt) => {
+      stats[cat.id][opt] = 0;
+    });
+  });
+
+  state.votes.forEach((v) => {
+    if (v.choices) {
+      CATEGORIES.forEach((cat) => {
+        const choice = v.choices[cat.id];
+        if (choice && stats[cat.id][choice] !== undefined) {
+          stats[cat.id][choice]++;
+        }
+      });
+    }
+  });
+
+  const total = state.votes.length;
+  let csvContent = '\uFEFF'; // UTF-8 BOM untuk kompatibilitas Excel
+
+  csvContent += 'LAPORAN REKAP VOTING DESAIN KEMASAN CIBZY\r\n';
+  csvContent += `Tanggal Export: "${formatDateTime(new Date())}"\r\n`;
+  csvContent += `Total Responden Pemilih: ${total}\r\n\r\n`;
+
+  // Bagian A: Rekap Suara per Kategori
+  csvContent += '=== REKAP PEROLEHAN SUARA PER KATEGORI RASA ===\r\n';
+  csvContent += 'Kategori Rasa,Opsi Kemasan,Jumlah Suara,Persentase\r\n';
+
+  CATEGORIES.forEach((cat) => {
+    cat.options.forEach((opt) => {
+      const count = stats[cat.id][opt] || 0;
+      const pct = total > 0 ? ((count / total) * 100).toFixed(1) : 0;
+      csvContent += `"${cat.name}","Opsi ${opt}",${count},"${pct}%"\r\n`;
+    });
+  });
+
+  csvContent += '\r\n';
+
+  // Bagian B: Detail Suara per Responden
+  csvContent += '=== DETAIL PILIHAN SETIAP PEMILIH ===\r\n';
+  csvContent += 'No,Nama Pemilih,Waktu Submit,Butter Sweet,Original Asin,Barbeque,Spicy Smoked Beef\r\n';
+
+  state.votes.forEach((v, idx) => {
+    const timeStr = formatDateTime(v.createdAt);
+    const bs = v.choices?.butterSweet || '-';
+    const ori = v.choices?.originalAsin || '-';
+    const bbq = v.choices?.barbeque || '-';
+    const spicy = v.choices?.spicySmokedBeef || '-';
+    csvContent += `${idx + 1},"${escapeCsv(v.voterName)}","${timeStr}","Opsi ${bs}","Opsi ${ori}","Opsi ${bbq}","Opsi ${spicy}"\r\n`;
+  });
+
+  // Download Trigger
+  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  const nowStr = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+  link.setAttribute('href', url);
+  link.setAttribute('download', `Hasil_Voting_Cibzy_${nowStr}.csv`);
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+
+  showToast('File CSV berhasil diunduh.', 'success');
+};
+
+/**
+ * Reset Semua Suara (Dengan Modal Konfirmasi)
+ */
+window.promptResetVotes = function() {
+  openConfirmModal(
+    'Reset Semua Data Voting?',
+    `Tindakan ini akan menghapus permanen seluruh ${state.votes.length} data suara responden dari database. Pastikan Anda sudah mengekspor file CSV terlebih dahulu.`,
+    async () => {
+      await executeResetVotes();
+    }
+  );
+};
+
+async function executeResetVotes() {
+  try {
+    if (state.isFirebaseActive && db) {
+      // Hapus seluruh dokumen di koleksi votes
+      const snapshot = await getDocs(collection(db, 'votes'));
+      const deletePromises = snapshot.docs.map((docSnap) => deleteDoc(doc(db, 'votes', docSnap.id)));
+      await Promise.all(deletePromises);
+    } else {
+      state.votes = [];
+      saveLocalState();
+      renderResultsTab();
+      updateHeaderBadges();
+    }
+
+    // Reset status vote local user jika ada
+    localStorage.removeItem(STORAGE_KEY_VOTE);
+    checkLocalVotedStatus();
+
+    showToast('Semua data voting berhasil di-reset!', 'info');
+  } catch (err) {
+    console.error('Gagal reset votes:', err);
+    showToast('Gagal mereset data: ' + err.message, 'error');
+  }
+}
+
+// ============================================================================
+// 8. LIGHTBOX ZOOM GAMBAR
+// ============================================================================
+window.openLightbox = function(catIdx, optIdx, event) {
+  if (event) event.stopPropagation();
+
+  state.lightbox.isOpen = true;
+  state.lightbox.catIndex = catIdx;
+  state.lightbox.optIndex = optIdx;
+
+  updateLightboxContent();
+
+  const modal = document.getElementById('lightbox-modal');
+  if (modal) modal.classList.remove('hidden');
+  document.body.classList.add('overflow-hidden');
+};
+
+window.closeLightbox = function(event) {
+  if (event && event.target !== event.currentTarget) return;
+
+  state.lightbox.isOpen = false;
+  const modal = document.getElementById('lightbox-modal');
+  if (modal) modal.classList.add('hidden');
+  document.body.classList.remove('overflow-hidden');
+};
+
+window.navigateLightbox = function(step) {
+  const cat = CATEGORIES[state.lightbox.catIndex];
+  if (!cat) return;
+
+  let newOptIdx = state.lightbox.optIndex + step;
+  if (newOptIdx < 0) {
+    newOptIdx = cat.options.length - 1;
+  } else if (newOptIdx >= cat.options.length) {
+    newOptIdx = 0;
+  }
+
+  state.lightbox.optIndex = newOptIdx;
+  updateLightboxContent();
+};
+
+function updateLightboxContent() {
+  const cat = CATEGORIES[state.lightbox.catIndex];
+  if (!cat) return;
+
+  const optLetter = cat.options[state.lightbox.optIndex];
+  const imagePath = `${cat.folder}/${cat.filePrefix}${optLetter}.jpeg`;
+  const isSelected = state.selectedChoices[cat.id] === optLetter;
+
+  const badgeEl = document.getElementById('lightbox-cat-badge');
+  const titleEl = document.getElementById('lightbox-title');
+  const imgEl = document.getElementById('lightbox-img');
+  const metaEl = document.getElementById('lightbox-meta');
+  const selectBtn = document.getElementById('lightbox-select-btn');
+
+  if (badgeEl) {
+    badgeEl.textContent = cat.name;
+    badgeEl.className = `px-2.5 py-1 rounded-lg text-xs font-black ${cat.theme.badgeBg}`;
+  }
+
+  if (titleEl) {
+    titleEl.textContent = `Desain Opsi ${optLetter} (${state.lightbox.optIndex + 1} dari ${cat.options.length})`;
+  }
+
+  if (imgEl) {
+    imgEl.src = imagePath;
+    imgEl.alt = `${cat.name} Opsi ${optLetter}`;
+    imgEl.onerror = () => window.handleImageError(imgEl, cat.name, optLetter);
+  }
+
+  if (metaEl) {
+    metaEl.textContent = `${cat.shortName} • Varian ${optLetter}`;
+  }
+
+  if (selectBtn) {
+    if (isSelected) {
+      selectBtn.textContent = '✓ Desain Ini Sudah Dipilih';
+      selectBtn.className = 'px-5 py-2.5 rounded-xl text-xs sm:text-sm font-black bg-emerald-600 hover:bg-emerald-700 text-white shadow-md transition-all';
+    } else {
+      selectBtn.textContent = `Pilih Opsi ${optLetter}`;
+      selectBtn.className = `px-5 py-2.5 rounded-xl text-xs sm:text-sm font-black text-white ${cat.theme.progressFill} hover:opacity-90 shadow-md transition-all`;
+    }
+  }
+}
+
+window.selectCurrentLightboxOption = function() {
+  const cat = CATEGORIES[state.lightbox.catIndex];
+  if (!cat) return;
+  const optLetter = cat.options[state.lightbox.optIndex];
+
+  window.selectChoice(cat.id, optLetter);
+  updateLightboxContent();
+  showToast(`Opsi ${optLetter} dipilih untuk kategori ${cat.shortName}`, 'success');
+};
+
+// Keyboard listener untuk Lightbox (Esc, Panah Kiri, Panah Kanan)
+window.addEventListener('keydown', (e) => {
+  if (!state.lightbox.isOpen) return;
+  if (e.key === 'Escape') {
+    window.closeLightbox();
+  } else if (e.key === 'ArrowLeft') {
+    window.navigateLightbox(-1);
+  } else if (e.key === 'ArrowRight') {
+    window.navigateLightbox(1);
+  }
+});
+
+// ============================================================================
+// 9. MODAL KONFIRMASI KUSTOM
+// ============================================================================
+let confirmCallback = null;
+
+function openConfirmModal(title, message, onConfirm) {
+  const modal = document.getElementById('confirm-modal');
+  const titleEl = document.getElementById('confirm-title');
+  const msgEl = document.getElementById('confirm-message');
+  const cancelBtn = document.getElementById('confirm-cancel-btn');
+  const okBtn = document.getElementById('confirm-ok-btn');
+
+  if (titleEl) titleEl.textContent = title;
+  if (msgEl) msgEl.textContent = message;
+
+  confirmCallback = onConfirm;
+
+  if (cancelBtn) {
+    cancelBtn.onclick = () => {
+      modal?.classList.add('hidden');
+      confirmCallback = null;
+    };
+  }
+
+  if (okBtn) {
+    okBtn.onclick = async () => {
+      modal?.classList.add('hidden');
+      if (confirmCallback) {
+        await confirmCallback();
+        confirmCallback = null;
+      }
+    };
+  }
+
+  modal?.classList.remove('hidden');
+}
+
+// ============================================================================
+// 10. NAVIGASI TAB UTAMA
+// ============================================================================
+window.navigateToTab = function(tabName) {
+  state.activeTab = tabName;
+
+  const tabVoting = document.getElementById('tab-voting');
+  const tabResults = document.getElementById('tab-results');
+  const tabAdmin = document.getElementById('tab-admin');
+
+  const navVoting = document.getElementById('nav-btn-voting');
+  const navResults = document.getElementById('nav-btn-results');
+  const navAdmin = document.getElementById('nav-btn-admin');
+
+  // Reset Visibility
+  [tabVoting, tabResults, tabAdmin].forEach(el => el?.classList.add('hidden'));
+
+  // Reset Nav Styles
+  [navVoting, navResults, navAdmin].forEach(btn => {
+    if (btn) {
+      btn.className = 'flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 text-slate-600 hover:text-slate-900';
+    }
+  });
+
+  if (tabName === 'voting') {
+    tabVoting?.classList.remove('hidden');
+    if (navVoting) {
+      navVoting.className = 'flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all duration-200 bg-white text-orange-600 shadow-sm';
+    }
+    updateStickyBar();
+  } else if (tabName === 'results') {
+    tabResults?.classList.remove('hidden');
+    if (navResults) {
+      navResults.className = 'flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all duration-200 bg-white text-orange-600 shadow-sm';
+    }
+    renderResultsTab();
+    updateStickyBar();
+  } else if (tabName === 'admin') {
+    tabAdmin?.classList.remove('hidden');
+    if (navAdmin) {
+      navAdmin.className = 'flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all duration-200 bg-white text-orange-600 shadow-sm';
+    }
+    renderAdminDashboard();
+    updateStickyBar();
+  }
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+};
+
+// ============================================================================
+// 11. TOAST NOTIFICATION SYSTEM
+// ============================================================================
+function showToast(message, type = 'info') {
+  const container = document.getElementById('toast-container');
+  if (!container) return;
+
+  const toast = document.createElement('div');
+  const typeStyles = {
+    success: 'bg-emerald-600 text-white border-emerald-500 shadow-emerald-900/20',
+    error: 'bg-red-600 text-white border-red-500 shadow-red-900/20',
+    warning: 'bg-amber-600 text-white border-amber-500 shadow-amber-900/20',
+    info: 'bg-slate-900 text-white border-slate-700 shadow-slate-900/20'
+  };
+
+  const icons = {
+    success: '✓',
+    error: '✕',
+    warning: '⚠',
+    info: 'ℹ'
+  };
+
+  toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-2xl border text-xs sm:text-sm font-bold shadow-xl transition-all duration-300 transform translate-y-2 opacity-0 ${typeStyles[type] || typeStyles.info}`;
+  toast.innerHTML = `
+    <span class="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center shrink-0 text-xs">${icons[type] || '•'}</span>
+    <span class="flex-1">${escapeHtml(message)}</span>
+    <button class="text-white/60 hover:text-white shrink-0 font-bold ml-1" onclick="this.parentElement.remove()">✕</button>
+  `;
+
+  container.appendChild(toast);
+
+  // Animasi masuk
+  requestAnimationFrame(() => {
+    toast.classList.remove('translate-y-2', 'opacity-0');
+  });
+
+  // Auto remove setelah 4.5 detik
+  setTimeout(() => {
+    toast.classList.add('opacity-0', 'translate-y-2');
+    setTimeout(() => toast.remove(), 300);
+  }, 4500);
+}
+
+// ============================================================================
+// 12. UTILITY HELPERS
+// ============================================================================
+function setupEventListeners() {
+  // Input nama pemilih listener
+  const nameInput = document.getElementById('voter-name-input');
+  const nameStatus = document.getElementById('voter-name-status');
+  const nameError = document.getElementById('voter-name-error');
+
+  if (nameInput) {
+    nameInput.addEventListener('input', (e) => {
+      const val = e.target.value.trim();
+      state.voterName = val;
+      if (val.length >= 2) {
+        if (nameStatus) nameStatus.classList.remove('hidden');
+        if (nameError) nameError.classList.add('hidden');
+      } else {
+        if (nameStatus) nameStatus.classList.add('hidden');
+      }
+      updateStickyBar();
+    });
+  }
+
+  // Admin Login Setup
+  setupAdminLogin();
+}
+
+function escapeHtml(str) {
+  if (!str) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+}
+
+function escapeCsv(str) {
+  if (!str) return '';
+  return String(str).replace(/"/g, '""');
+}
+
+function formatDateTime(date) {
+  if (!date) return '-';
+  try {
+    const d = date instanceof Date ? date : new Date(date);
+    if (isNaN(d.getTime())) return '-';
+    
+    return d.toLocaleString('id-ID', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false
+    });
+  } catch (e) {
+    return String(date);
+  }
+}
+
+// Jalankan saat DOM siap
+document.addEventListener('DOMContentLoaded', initApp);
