@@ -142,7 +142,16 @@ const state = {
   lightbox: {
     isOpen: false,
     catIndex: 0,
-    optIndex: 0
+    optIndex: 0,
+    zoom: 1,
+    posX: 0,
+    posY: 0,
+    isDragging: false,
+    startX: 0,
+    startY: 0,
+    initialPinchDist: 0,
+    initialZoom: 1,
+    lastTapTime: 0
   }
 };
 
@@ -322,9 +331,9 @@ function renderVotingCategories() {
           </div>
         </div>
 
-        <!-- Grid Kartu Desain Kemasan -->
-        <div class="p-4 sm:p-6">
-          <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4">
+        <!-- Grid Kartu Desain Kemasan (Mobile Optimized) -->
+        <div class="p-3.5 sm:p-6">
+          <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2.5 sm:gap-4">
             ${cat.options.map((optLetter, optIdx) => {
               const imagePath = `${cat.folder}/${cat.filePrefix}${optLetter}.jpeg`;
               const isSelected = state.selectedChoices[cat.id] === optLetter;
@@ -332,29 +341,30 @@ function renderVotingCategories() {
               return `
                 <div 
                   id="card-${cat.id}-${optLetter}"
-                  onclick="window.selectChoice('${cat.id}', '${optLetter}')"
-                  class="group relative bg-slate-50 hover:bg-white rounded-2xl border ${isSelected ? cat.theme.activeBorder : 'border-slate-200'} p-2.5 sm:p-3 flex flex-col cursor-pointer transition-all duration-200 hover:shadow-md hover:border-slate-300"
+                  class="group relative bg-white rounded-2xl border ${isSelected ? cat.theme.activeBorder : 'border-slate-200/90'} p-2 sm:p-3 flex flex-col transition-all duration-200 hover:shadow-lg hover:border-slate-300"
                 >
-                  <!-- Badge Label Opsi -->
-                  <div class="flex items-center justify-between gap-1 mb-2">
-                    <span class="inline-flex items-center justify-center px-2 py-0.5 rounded-lg text-xs font-black ${isSelected ? cat.theme.selectedRadio : cat.theme.badgeBg}">
+                  <!-- Badge Label Opsi & Quick Zoom Icon -->
+                  <div class="flex items-center justify-between gap-1 mb-1.5 sm:mb-2">
+                    <span class="inline-flex items-center justify-center px-2 py-0.5 rounded-lg text-[11px] sm:text-xs font-black ${isSelected ? cat.theme.selectedRadio : cat.theme.badgeBg}">
                       Opsi ${optLetter}
                     </span>
-                    <!-- Tombol Zoom / Lightbox -->
                     <button 
                       type="button"
                       onclick="window.openLightbox(${catIdx}, ${optIdx}, event)"
-                      class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/80 transition-colors"
+                      class="p-1 rounded-lg text-slate-400 hover:text-orange-600 hover:bg-orange-50 active:scale-95 transition-all"
                       title="Perbesar gambar"
                     >
-                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607zM10.5 7.5v6m3-3h-6" />
                       </svg>
                     </button>
                   </div>
 
-                  <!-- Container Gambar Kemasan -->
-                  <div class="relative aspect-[3/4] bg-white rounded-xl overflow-hidden flex items-center justify-center p-1.5 mb-2.5 border border-slate-100">
+                  <!-- Container Gambar Kemasan (Klik Langsung untuk Zoom Fullscreen) -->
+                  <div 
+                    onclick="window.openLightbox(${catIdx}, ${optIdx}, event)"
+                    class="relative aspect-[3/4] bg-slate-50 rounded-xl overflow-hidden flex items-center justify-center p-1 sm:p-2 mb-2 sm:mb-3 border border-slate-100 cursor-zoom-in"
+                  >
                     <img 
                       src="${imagePath}" 
                       alt="${cat.name} Opsi ${optLetter}" 
@@ -362,21 +372,30 @@ function renderVotingCategories() {
                       onerror="window.handleImageError(this, '${escapeHtml(cat.name)}', '${optLetter}')"
                       class="w-full h-full object-contain transition-transform duration-200 group-hover:scale-105"
                     />
-                  </div>
-
-                  <!-- Radio Selector Visual -->
-                  <div class="mt-auto pt-1 flex items-center justify-between text-xs font-semibold">
-                    <span class="text-slate-500 group-hover:text-slate-800 text-[11px] sm:text-xs">
-                      ${isSelected ? 'Dipilih' : 'Pilih Opsi'}
-                    </span>
-                    <div class="w-4 h-4 rounded-full border flex items-center justify-center transition-all ${
-                      isSelected 
-                        ? `${cat.theme.dotColor} text-white` 
-                        : 'border-slate-300 bg-white group-hover:border-slate-400'
-                    }">
-                      ${isSelected ? '<svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>' : ''}
+                    
+                    <!-- Overlay Hint Zoom di Mobile -->
+                    <div class="absolute bottom-1.5 inset-x-1.5 sm:inset-x-2 text-center py-0.5 sm:py-1 rounded-lg bg-black/60 backdrop-blur-sm text-white text-[9px] sm:text-[10px] font-bold opacity-80 sm:opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-1">
+                      <span>🔍</span> <span>Lihat Detail</span>
                     </div>
                   </div>
+
+                  <!-- Tombol Pilih Opsi (Thumb Friendly) -->
+                  <button 
+                    type="button"
+                    onclick="window.selectChoice('${cat.id}', '${optLetter}')"
+                    class="w-full mt-auto py-2 sm:py-2.5 px-2 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1.5 active:scale-95 ${
+                      isSelected 
+                        ? `${cat.theme.selectedRadio} shadow-md` 
+                        : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
+                    }"
+                  >
+                    ${isSelected ? `
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+                      <span>Dipilih</span>
+                    ` : `
+                      <span>Pilih Opsi ${optLetter}</span>
+                    `}
+                  </button>
                 </div>
               `;
             }).join('')}
@@ -445,26 +464,24 @@ function updateCategoryCardStyles(catId) {
 
     const isSelected = currentSelection === optLetter;
     if (isSelected) {
-      cardEl.className = `group relative bg-white rounded-2xl border ${cat.theme.activeBorder} p-2.5 sm:p-3 flex flex-col cursor-pointer transition-all duration-200 shadow-md`;
+      cardEl.className = `group relative bg-white rounded-2xl border ${cat.theme.activeBorder} p-2 sm:p-3 flex flex-col transition-all duration-200 shadow-md`;
     } else {
-      cardEl.className = `group relative bg-slate-50 hover:bg-white rounded-2xl border border-slate-200 p-2.5 sm:p-3 flex flex-col cursor-pointer transition-all duration-200 hover:shadow-md hover:border-slate-300`;
+      cardEl.className = `group relative bg-white rounded-2xl border border-slate-200/90 p-2 sm:p-3 flex flex-col transition-all duration-200 hover:shadow-lg hover:border-slate-300`;
     }
 
-    // Update label text & radio icon
-    const radioContainer = cardEl.querySelector('.pt-1');
-    if (radioContainer) {
-      radioContainer.innerHTML = `
-        <span class="text-slate-500 group-hover:text-slate-800 text-[11px] sm:text-xs">
-          ${isSelected ? 'Dipilih' : 'Pilih Opsi'}
-        </span>
-        <div class="w-4 h-4 rounded-full border flex items-center justify-center transition-all ${
-          isSelected 
-            ? `${cat.theme.dotColor} text-white` 
-            : 'border-slate-300 bg-white group-hover:border-slate-400'
-        }">
-          ${isSelected ? '<svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>' : ''}
-        </div>
-      `;
+    // Update tombol pilih di bawah kartu
+    const selectBtn = cardEl.querySelector('button[onclick*="selectChoice"]');
+    if (selectBtn) {
+      if (isSelected) {
+        selectBtn.className = `w-full mt-auto py-2 sm:py-2.5 px-2 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1.5 active:scale-95 ${cat.theme.selectedRadio} shadow-md`;
+        selectBtn.innerHTML = `
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+          <span>Dipilih</span>
+        `;
+      } else {
+        selectBtn.className = `w-full mt-auto py-2 sm:py-2.5 px-2 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1.5 active:scale-95 bg-slate-100 hover:bg-slate-200 text-slate-700`;
+        selectBtn.innerHTML = `<span>Pilih Opsi ${optLetter}</span>`;
+      }
     }
   });
 }
@@ -1160,7 +1177,7 @@ async function executeResetVotes() {
 }
 
 // ============================================================================
-// 8. LIGHTBOX ZOOM GAMBAR
+// 8. LIGHTBOX ZOOM INTERAKTIF & DETAIL KEMASAN (PINCH, PAN, SWIPE)
 // ============================================================================
 window.openLightbox = function(catIdx, optIdx, event) {
   if (event) event.stopPropagation();
@@ -1168,6 +1185,9 @@ window.openLightbox = function(catIdx, optIdx, event) {
   state.lightbox.isOpen = true;
   state.lightbox.catIndex = catIdx;
   state.lightbox.optIndex = optIdx;
+  
+  // Reset Zoom dan Posisi
+  window.resetLightboxZoom(false);
 
   updateLightboxContent();
 
@@ -1180,6 +1200,8 @@ window.closeLightbox = function(event) {
   if (event && event.target !== event.currentTarget) return;
 
   state.lightbox.isOpen = false;
+  window.resetLightboxZoom(false);
+
   const modal = document.getElementById('lightbox-modal');
   if (modal) modal.classList.add('hidden');
   document.body.classList.remove('overflow-hidden');
@@ -1197,8 +1219,39 @@ window.navigateLightbox = function(step) {
   }
 
   state.lightbox.optIndex = newOptIdx;
+  window.resetLightboxZoom(false);
   updateLightboxContent();
 };
+
+window.zoomLightbox = function(delta) {
+  const newZoom = Math.max(1, Math.min(4, +(state.lightbox.zoom + delta).toFixed(2)));
+  state.lightbox.zoom = newZoom;
+  if (newZoom === 1) {
+    state.lightbox.posX = 0;
+    state.lightbox.posY = 0;
+  }
+  applyLightboxTransform(true);
+};
+
+window.resetLightboxZoom = function(smooth = true) {
+  state.lightbox.zoom = 1;
+  state.lightbox.posX = 0;
+  state.lightbox.posY = 0;
+  applyLightboxTransform(smooth);
+};
+
+function applyLightboxTransform(smooth = true) {
+  const container = document.getElementById('lightbox-img-container');
+  const zoomBadge = document.getElementById('lightbox-zoom-level');
+  if (!container) return;
+
+  container.style.transition = smooth ? 'transform 0.18s cubic-bezier(0.16, 1, 0.3, 1)' : 'none';
+  container.style.transform = `translate3d(${state.lightbox.posX}px, ${state.lightbox.posY}px, 0) scale(${state.lightbox.zoom})`;
+
+  if (zoomBadge) {
+    zoomBadge.textContent = `${Math.round(state.lightbox.zoom * 100)}%`;
+  }
+}
 
 function updateLightboxContent() {
   const cat = CATEGORIES[state.lightbox.catIndex];
@@ -1220,7 +1273,7 @@ function updateLightboxContent() {
   }
 
   if (titleEl) {
-    titleEl.textContent = `Desain Opsi ${optLetter} (${state.lightbox.optIndex + 1} dari ${cat.options.length})`;
+    titleEl.textContent = `Opsi ${optLetter} (${state.lightbox.optIndex + 1} dari ${cat.options.length})`;
   }
 
   if (imgEl) {
@@ -1230,16 +1283,21 @@ function updateLightboxContent() {
   }
 
   if (metaEl) {
-    metaEl.textContent = `${cat.shortName} • Varian ${optLetter}`;
+    metaEl.textContent = `Varian ${cat.name} • Kemasan Opsi ${optLetter}`;
   }
 
   if (selectBtn) {
     if (isSelected) {
-      selectBtn.textContent = '✓ Desain Ini Sudah Dipilih';
-      selectBtn.className = 'px-5 py-2.5 rounded-xl text-xs sm:text-sm font-black bg-emerald-600 hover:bg-emerald-700 text-white shadow-md transition-all';
+      selectBtn.innerHTML = `
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+        <span>✓ Desain Ini Sudah Dipilih</span>
+      `;
+      selectBtn.className = 'flex-1 sm:flex-initial px-6 py-3 rounded-xl text-xs sm:text-sm font-black bg-emerald-600 hover:bg-emerald-700 text-white shadow-lg transition-all flex items-center justify-center gap-2';
     } else {
-      selectBtn.textContent = `Pilih Opsi ${optLetter}`;
-      selectBtn.className = `px-5 py-2.5 rounded-xl text-xs sm:text-sm font-black text-white ${cat.theme.progressFill} hover:opacity-90 shadow-md transition-all`;
+      selectBtn.innerHTML = `
+        <span>Pilih Opsi ${optLetter}</span>
+      `;
+      selectBtn.className = `flex-1 sm:flex-initial px-6 py-3 rounded-xl text-xs sm:text-sm font-black text-white ${cat.theme.progressFill} hover:opacity-90 shadow-lg transition-all flex items-center justify-center gap-2`;
     }
   }
 }
@@ -1254,7 +1312,137 @@ window.selectCurrentLightboxOption = function() {
   showToast(`Opsi ${optLetter} dipilih untuk kategori ${cat.shortName}`, 'success');
 };
 
-// Keyboard listener untuk Lightbox (Esc, Panah Kiri, Panah Kanan)
+/**
+ * Setup Gestur Touch & Mouse untuk Zooming & Panning di HP
+ */
+function setupLightboxGestures() {
+  const viewport = document.getElementById('lightbox-viewport');
+  if (!viewport) return;
+
+  let isTouching = false;
+  let startX = 0;
+  let startY = 0;
+  let initialPosX = 0;
+  let initialPosY = 0;
+  let pinchStartDist = 0;
+  let pinchStartZoom = 1;
+  let lastTapTime = 0;
+
+  // Touch Start
+  viewport.addEventListener('touchstart', (e) => {
+    if (!state.lightbox.isOpen) return;
+
+    if (e.touches.length === 2) {
+      // Mulai Pinch Zoom (2 Jari)
+      const dx = e.touches[0].clientX - e.touches[1].clientX;
+      const dy = e.touches[0].clientY - e.touches[1].clientY;
+      pinchStartDist = Math.hypot(dx, dy);
+      pinchStartZoom = state.lightbox.zoom;
+      isTouching = true;
+    } else if (e.touches.length === 1) {
+      // 1 Jari: Cek Double Tap atau Drag/Pan
+      const now = Date.now();
+      if (now - lastTapTime < 320) {
+        // Double Tap: Toggle Zoom 1x <-> 2.3x
+        if (state.lightbox.zoom > 1) {
+          window.resetLightboxZoom(true);
+        } else {
+          state.lightbox.zoom = 2.3;
+          applyLightboxTransform(true);
+        }
+        lastTapTime = 0;
+        return;
+      }
+      lastTapTime = now;
+
+      isTouching = true;
+      startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
+      initialPosX = state.lightbox.posX;
+      initialPosY = state.lightbox.posY;
+    }
+  }, { passive: true });
+
+  // Touch Move
+  viewport.addEventListener('touchmove', (e) => {
+    if (!isTouching || !state.lightbox.isOpen) return;
+
+    if (e.touches.length === 2 && pinchStartDist > 0) {
+      // Proses Pinch Zoom
+      const dx = e.touches[0].clientX - e.touches[1].clientX;
+      const dy = e.touches[0].clientY - e.touches[1].clientY;
+      const dist = Math.hypot(dx, dy);
+      const scaleFactor = dist / pinchStartDist;
+      state.lightbox.zoom = Math.max(1, Math.min(4, +(pinchStartZoom * scaleFactor).toFixed(2)));
+      applyLightboxTransform(false);
+    } else if (e.touches.length === 1) {
+      const deltaX = e.touches[0].clientX - startX;
+      const deltaY = e.touches[0].clientY - startY;
+
+      if (state.lightbox.zoom > 1) {
+        // Mode Pan saat gambar di-zoom
+        state.lightbox.posX = initialPosX + deltaX;
+        state.lightbox.posY = initialPosY + deltaY;
+        applyLightboxTransform(false);
+      }
+    }
+  }, { passive: true });
+
+  // Touch End
+  viewport.addEventListener('touchend', (e) => {
+    if (!isTouching) return;
+    isTouching = false;
+
+    // Jika di 1x zoom dan user swipe ke kiri/kanan > 50px -> navigasi next/prev
+    if (state.lightbox.zoom === 1 && e.changedTouches && e.changedTouches.length > 0) {
+      const deltaX = e.changedTouches[0].clientX - startX;
+      if (deltaX < -55) {
+        window.navigateLightbox(1);
+      } else if (deltaX > 55) {
+        window.navigateLightbox(-1);
+      }
+    } else if (state.lightbox.zoom > 1) {
+      // Batasi pan agar gambar tidak hilang keluar layar
+      const maxPan = 280 * (state.lightbox.zoom - 1);
+      state.lightbox.posX = Math.max(-maxPan, Math.min(maxPan, state.lightbox.posX));
+      state.lightbox.posY = Math.max(-maxPan, Math.min(maxPan, state.lightbox.posY));
+      applyLightboxTransform(true);
+    }
+  });
+
+  // Mouse Wheel Zoom di Desktop
+  viewport.addEventListener('wheel', (e) => {
+    if (!state.lightbox.isOpen) return;
+    e.preventDefault();
+    const delta = e.deltaY < 0 ? 0.25 : -0.25;
+    window.zoomLightbox(delta);
+  }, { passive: false });
+
+  // Mouse Drag di Desktop
+  let isMouseDown = false;
+  let mouseStartX = 0;
+  let mouseStartY = 0;
+
+  viewport.addEventListener('mousedown', (e) => {
+    if (!state.lightbox.isOpen) return;
+    isMouseDown = true;
+    mouseStartX = e.clientX - state.lightbox.posX;
+    mouseStartY = e.clientY - state.lightbox.posY;
+  });
+
+  window.addEventListener('mousemove', (e) => {
+    if (!isMouseDown || state.lightbox.zoom <= 1) return;
+    state.lightbox.posX = e.clientX - mouseStartX;
+    state.lightbox.posY = e.clientY - mouseStartY;
+    applyLightboxTransform(false);
+  });
+
+  window.addEventListener('mouseup', () => {
+    isMouseDown = false;
+  });
+}
+
+// Keyboard listener untuk Lightbox (Esc, Panah Kiri, Panah Kanan, + dan -)
 window.addEventListener('keydown', (e) => {
   if (!state.lightbox.isOpen) return;
   if (e.key === 'Escape') {
@@ -1263,6 +1451,10 @@ window.addEventListener('keydown', (e) => {
     window.navigateLightbox(-1);
   } else if (e.key === 'ArrowRight') {
     window.navigateLightbox(1);
+  } else if (e.key === '+' || e.key === '=') {
+    window.zoomLightbox(0.3);
+  } else if (e.key === '-') {
+    window.zoomLightbox(-0.3);
   }
 });
 
@@ -1420,6 +1612,9 @@ function setupEventListeners() {
 
   // Admin Login Setup
   setupAdminLogin();
+
+  // Lightbox Touch Gestures (Pinch-to-zoom, Pan, Swipe)
+  setupLightboxGestures();
 }
 
 function escapeHtml(str) {

@@ -234,25 +234,25 @@
           </div>
         </div>
 
-        <!-- INSTRUKSI SINGKAT & QUICK NAV PILLS -->
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <!-- QUICK NAV PILLS (STICKY PADA HP) -->
+        <div class="sticky top-[65px] z-20 -mx-4 px-4 sm:mx-0 sm:px-0 py-2.5 bg-slate-50/95 backdrop-blur-md border-b border-slate-200/80 sm:border-0 sm:static flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
           <div>
-            <h2 class="text-lg font-black text-slate-900">Pilih Desain Kemasan Favorit</h2>
-            <p class="text-xs text-slate-500">Pilih tepat 1 opsi terbaik di masing-masing dari 4 kategori rasa berikut.</p>
+            <h2 class="text-base sm:text-lg font-black text-slate-900 leading-tight">Pilih Desain Kemasan Favorit</h2>
+            <p class="text-[11px] sm:text-xs text-slate-500">Pilih 1 opsi di masing-masing dari 4 kategori rasa.</p>
           </div>
           <!-- Quick jump pills to categories -->
-          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
-            <a href="#cat-butter_sweet" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-100 text-amber-800 hover:bg-amber-200 transition-colors whitespace-nowrap">
-              Butter Sweet
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1">
+            <a href="#cat-butterSweet" class="px-3 py-1.5 rounded-xl text-xs font-black bg-amber-100 text-amber-900 hover:bg-amber-200 active:scale-95 transition-all whitespace-nowrap shadow-sm border border-amber-200 flex items-center gap-1.5">
+              <span>🧈</span> Butter Sweet
             </a>
-            <a href="#cat-original_asin" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-blue-100 text-blue-800 hover:bg-blue-200 transition-colors whitespace-nowrap">
-              Original / Asin
+            <a href="#cat-originalAsin" class="px-3 py-1.5 rounded-xl text-xs font-black bg-blue-100 text-blue-900 hover:bg-blue-200 active:scale-95 transition-all whitespace-nowrap shadow-sm border border-blue-200 flex items-center gap-1.5">
+              <span>🌊</span> Original / Asin
             </a>
-            <a href="#cat-barbeque" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-red-100 text-red-800 hover:bg-red-200 transition-colors whitespace-nowrap">
-              Barbeque
+            <a href="#cat-barbeque" class="px-3 py-1.5 rounded-xl text-xs font-black bg-red-100 text-red-900 hover:bg-red-200 active:scale-95 transition-all whitespace-nowrap shadow-sm border border-red-200 flex items-center gap-1.5">
+              <span>🍖</span> Barbeque
             </a>
-            <a href="#cat-spicy_smoked_beef" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-purple-100 text-purple-800 hover:bg-purple-200 transition-colors whitespace-nowrap">
-              Spicy Smoked Beef
+            <a href="#cat-spicySmokedBeef" class="px-3 py-1.5 rounded-xl text-xs font-black bg-purple-100 text-purple-900 hover:bg-purple-200 active:scale-95 transition-all whitespace-nowrap shadow-sm border border-purple-200 flex items-center gap-1.5">
+              <span>🥩</span> Spicy Beef
             </a>
           </div>
         </div>
@@ -527,56 +527,80 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL LIGHTBOX (ZOOM GAMBAR) ==================== -->
-  <div id="lightbox-modal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-3 sm:p-6" onclick="window.closeLightbox(event)">
-    <div class="relative w-full max-w-3xl bg-white rounded-3xl overflow-hidden shadow-2xl flex flex-col max-h-[92vh] animate-fade-in" onclick="event.stopPropagation()">
-      <!-- Header Lightbox -->
-      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100 bg-white">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <span id="lightbox-cat-badge" class="px-2.5 py-1 rounded-lg text-xs font-extrabold whitespace-nowrap"></span>
-          <h3 id="lightbox-title" class="text-base sm:text-lg font-black text-slate-900 truncate"></h3>
-        </div>
-        <button onclick="window.closeLightbox()" class="p-2 rounded-xl text-slate-400 hover:text-slate-800 hover:bg-slate-100 transition-colors" aria-label="Tutup">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
+  <!-- ==================== MODAL LIGHTBOX (ZOOM INTERAKTIF & DETAIL KEMASAN) ==================== -->
+  <div id="lightbox-modal" class="hidden fixed inset-0 z-50 bg-black/95 backdrop-blur-md flex flex-col justify-between" onclick="window.closeLightbox(event)">
+    
+    <!-- Header Lightbox (Mobile-Friendly) -->
+    <div class="px-4 py-3 bg-slate-900/90 border-b border-white/10 flex items-center justify-between gap-2 z-20" onclick="event.stopPropagation()">
+      <div class="flex items-center gap-2 min-w-0">
+        <span id="lightbox-cat-badge" class="px-2.5 py-1 rounded-lg text-xs font-black whitespace-nowrap shadow-sm"></span>
+        <h3 id="lightbox-title" class="text-xs sm:text-base font-black text-white truncate"></h3>
       </div>
 
-      <!-- Area Gambar -->
-      <div class="relative flex-1 bg-slate-900 flex items-center justify-center overflow-hidden p-4 min-h-[300px]">
-        <!-- Tombol Prev -->
-        <button id="lightbox-prev" onclick="window.navigateLightbox(-1)"
-          class="absolute left-3 sm:left-5 z-10 p-2.5 sm:p-3 rounded-full bg-white/90 hover:bg-white text-slate-900 shadow-xl border border-slate-200 transition-all hover:scale-105" aria-label="Sebelumnya">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
-          </svg>
+      <!-- Zoom Controls Toolbar -->
+      <div class="flex items-center gap-1 bg-white/10 rounded-xl p-1 shrink-0">
+        <button type="button" onclick="window.zoomLightbox(-0.35)" class="w-8 h-8 rounded-lg text-white hover:bg-white/20 active:scale-95 flex items-center justify-center font-black text-base" title="Perkecil">
+          −
         </button>
-
-        <img id="lightbox-img" src="" alt="Preview Kemasan" class="max-h-[62vh] max-w-full object-contain rounded-xl shadow-lg transition-transform duration-200" />
-
-        <!-- Tombol Next -->
-        <button id="lightbox-next" onclick="window.navigateLightbox(1)"
-          class="absolute right-3 sm:right-5 z-10 p-2.5 sm:p-3 rounded-full bg-white/90 hover:bg-white text-slate-900 shadow-xl border border-slate-200 transition-all hover:scale-105" aria-label="Berikutnya">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
-          </svg>
+        <button type="button" id="lightbox-zoom-level" onclick="window.resetLightboxZoom()" class="px-2 h-8 rounded-lg text-[11px] font-mono font-bold text-orange-400 hover:bg-white/20 flex items-center justify-center" title="Reset Zoom">
+          100%
+        </button>
+        <button type="button" onclick="window.zoomLightbox(0.35)" class="w-8 h-8 rounded-lg text-white hover:bg-white/20 active:scale-95 flex items-center justify-center font-black text-base" title="Perbesar">
+          +
+        </button>
+        <div class="w-px h-5 bg-white/20 mx-0.5"></div>
+        <button type="button" onclick="window.closeLightbox()" class="w-8 h-8 rounded-lg text-slate-300 hover:text-white hover:bg-white/20 flex items-center justify-center font-bold" aria-label="Tutup">
+          ✕
         </button>
       </div>
+    </div>
 
-      <!-- Footer Lightbox -->
-      <div class="px-5 py-4 border-t border-slate-100 bg-white flex flex-wrap items-center justify-between gap-3">
-        <p id="lightbox-meta" class="text-xs text-slate-500 font-medium"></p>
-        <div class="flex items-center gap-2 ml-auto">
-          <button id="lightbox-select-btn" onclick="window.selectCurrentLightboxOption()"
-            class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold text-white transition-all shadow-md">
-            Pilih Desain Ini
-          </button>
-          <button onclick="window.closeLightbox()"
-            class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition-colors">
-            Tutup
-          </button>
-        </div>
+    <!-- Area Gambar Interaktif (Pinch-to-zoom & Pan / Geser) -->
+    <div id="lightbox-viewport" class="relative flex-1 w-full overflow-hidden flex items-center justify-center select-none touch-none bg-black/40" onclick="event.stopPropagation()">
+      
+      <!-- Tombol Navigasi Prev -->
+      <button id="lightbox-prev" onclick="window.navigateLightbox(-1)"
+        class="absolute left-2 sm:left-6 z-20 w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-black/60 hover:bg-black/90 active:scale-95 text-white flex items-center justify-center border border-white/20 shadow-2xl backdrop-blur-sm transition-all" aria-label="Sebelumnya">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+        </svg>
+      </button>
+
+      <!-- Gambar dengan Transform Container -->
+      <div id="lightbox-img-container" class="w-full h-full flex items-center justify-center p-2 sm:p-6 transition-transform ease-out cursor-grab active:cursor-grabbing">
+        <img id="lightbox-img" src="" alt="Preview Kemasan" 
+          class="max-h-[72vh] max-w-full object-contain rounded-xl shadow-2xl will-change-transform pointer-events-none" 
+          draggable="false" />
+      </div>
+
+      <!-- Tombol Navigasi Next -->
+      <button id="lightbox-next" onclick="window.navigateLightbox(1)"
+        class="absolute right-2 sm:right-6 z-20 w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-black/60 hover:bg-black/90 active:scale-95 text-white flex items-center justify-center border border-white/20 shadow-2xl backdrop-blur-sm transition-all" aria-label="Berikutnya">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+        </svg>
+      </button>
+
+      <!-- Petunjuk Gestur Mobile (Floating Badge) -->
+      <div class="absolute bottom-3 left-1/2 -translate-x-1/2 pointer-events-none z-10">
+        <span class="px-3 py-1 rounded-full text-[11px] font-semibold bg-black/75 text-slate-300 border border-white/10 shadow-lg backdrop-blur-sm">
+          🔍 Cubit layar atau ketuk 2x untuk zoom
+        </span>
+      </div>
+    </div>
+
+    <!-- Footer Lightbox (Action & Pilih Desain) -->
+    <div class="px-4 py-3 bg-slate-900/95 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-2.5 z-20" onclick="event.stopPropagation()">
+      <p id="lightbox-meta" class="text-xs text-slate-400 font-medium text-center sm:text-left"></p>
+      <div class="flex items-center gap-2 w-full sm:w-auto">
+        <button id="lightbox-select-btn" onclick="window.selectCurrentLightboxOption()"
+          class="flex-1 sm:flex-initial px-6 py-3 rounded-xl text-xs sm:text-sm font-black text-white transition-all shadow-lg flex items-center justify-center gap-2 active:scale-95">
+          Pilih Desain Ini
+        </button>
+        <button onclick="window.closeLightbox()"
+          class="px-4 py-3 rounded-xl text-xs sm:text-sm font-bold text-slate-300 bg-white/10 hover:bg-white/20 transition-colors">
+          Tutup
+        </button>
       </div>
     </div>
   </div>
