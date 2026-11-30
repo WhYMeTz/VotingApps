@@ -27,6 +27,7 @@ export const CATEGORIES = [
     name: 'Butter Sweet',
     shortName: 'Butter Sweet',
     folder: 'assets/1_Butter_Sweet',
+    catalogImage: 'assets/0_Katalog_Siap_Share_WA/Katalog_1_Butter_Sweet.jpg',
     filePrefix: 'ButterSweet_Opsi_',
     optionsCount: 10, // A s/d J
     options: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J'],
@@ -48,6 +49,7 @@ export const CATEGORIES = [
     name: 'Original / Asin / Salted',
     shortName: 'Original / Asin',
     folder: 'assets/2_Original_Asin_Salted',
+    catalogImage: 'assets/0_Katalog_Siap_Share_WA/Katalog_2_Original_Asin_Salted.jpg',
     filePrefix: 'OriginalAsin_Opsi_',
     optionsCount: 8, // A s/d H
     options: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'],
@@ -69,6 +71,7 @@ export const CATEGORIES = [
     name: 'Barbeque',
     shortName: 'Barbeque',
     folder: 'assets/3_Barbeque',
+    catalogImage: 'assets/0_Katalog_Siap_Share_WA/Katalog_3_Barbeque.jpg',
     filePrefix: 'Barbeque_Opsi_',
     optionsCount: 3, // A s/d C
     options: ['A', 'B', 'C'],
@@ -90,6 +93,7 @@ export const CATEGORIES = [
     name: 'Spicy Smoked Beef',
     shortName: 'Spicy Smoked Beef',
     folder: 'assets/4_Spicy_Smoked_Beef',
+    catalogImage: 'assets/0_Katalog_Siap_Share_WA/Katalog_4_Spicy_Smoked_Beef.jpg',
     filePrefix: 'SpicySmokedBeef_Opsi_',
     optionsCount: 2, // A s/d B
     options: ['A', 'B'],
@@ -340,9 +344,19 @@ function renderVotingCategories() {
               <p class="text-xs text-white/85 font-medium">Tersedia ${cat.optionsCount} varian kemasan (${cat.options[0]} s/d ${cat.options[cat.options.length - 1]})</p>
             </div>
           </div>
-          <!-- Status Pilihan Badge -->
-          <div id="choice-status-${cat.id}" class="self-start sm:self-auto px-3 py-1 rounded-full text-xs font-bold bg-black/20 text-white backdrop-blur-sm">
-            Belum Dipilih
+          <!-- Action & Status Pilihan -->
+          <div class="flex items-center gap-2 self-start sm:self-auto flex-wrap">
+            <button 
+              type="button" 
+              onclick="window.openCatalogLightbox(${catIdx}, event)" 
+              class="px-3 py-1.5 rounded-full text-xs font-black bg-white/20 hover:bg-white text-white hover:text-slate-900 backdrop-blur-md border border-white/30 transition-all flex items-center gap-1.5 shadow-sm active:scale-95 cursor-pointer"
+              title="Lihat semua varian dalam satu lembar poster (bisa zoom in/out)"
+            >
+              <span>🖼️</span> <span>Lihat Semua Opsi (${cat.optionsCount})</span>
+            </button>
+            <div id="choice-status-${cat.id}" class="px-3 py-1.5 rounded-full text-xs font-bold bg-black/20 text-white backdrop-blur-sm">
+              Belum Dipilih
+            </div>
           </div>
         </div>
 
@@ -756,7 +770,7 @@ function renderLeaderCards(stats, totalVotes) {
   const container = document.getElementById('results-leaders-grid');
   if (!container) return;
 
-  container.innerHTML = CATEGORIES.map((cat) => {
+  container.innerHTML = CATEGORIES.map((cat, catIdx) => {
     const catStats = stats[cat.id];
     
     // Cari perolehan suara terbanyak
@@ -775,6 +789,7 @@ function renderLeaderCards(stats, totalVotes) {
 
     const hasVotes = maxVotes > 0;
     const champOption = hasVotes ? leaders[0] : '-';
+    const champOptIdx = hasVotes ? cat.options.indexOf(champOption) : 0;
     const isTie = leaders.length > 1;
     const champPercent = (hasVotes && totalVotes > 0) ? Math.round((maxVotes / totalVotes) * 100) : 0;
     const champImagePath = hasVotes ? `${cat.folder}/${cat.filePrefix}${champOption}.jpeg` : '';
@@ -792,18 +807,24 @@ function renderLeaderCards(stats, totalVotes) {
             </span>
           </div>
 
-          <!-- Thumbnail Gambar Juara -->
-          <div class="relative aspect-[4/3] bg-slate-50 rounded-2xl overflow-hidden flex items-center justify-center p-2 mb-3 border border-slate-100">
+          <!-- Thumbnail Gambar Juara (Bisa di-Zoom In / Out) -->
+          <div 
+            ${hasVotes ? `onclick="window.openLightbox(${catIdx}, ${champOptIdx}, event)" title="Klik untuk zoom kemasan juara"` : ''}
+            class="relative aspect-[4/3] bg-slate-50 rounded-2xl overflow-hidden flex items-center justify-center p-2 mb-3 border border-slate-100 ${hasVotes ? 'cursor-zoom-in group hover:border-amber-400 shadow-xs' : ''}"
+          >
             ${hasVotes ? `
               <img 
                 src="${champImagePath}" 
                 alt="${cat.name} Opsi ${champOption}" 
                 onerror="window.handleImageError(this, '${escapeHtml(cat.name)}', '${champOption}')"
-                class="w-full h-full object-contain"
+                class="w-full h-full object-contain group-hover:scale-105 transition-transform"
               />
               <span class="absolute top-2 right-2 px-2 py-0.5 rounded-md text-xs font-black bg-slate-900 text-white shadow-sm">
                 Opsi ${champOption}
               </span>
+              <div class="absolute bottom-1.5 inset-x-2 text-center py-0.5 rounded-lg bg-black/60 text-white text-[10px] font-bold opacity-80 sm:opacity-0 group-hover:opacity-100 transition-opacity">
+                🔍 Klik untuk Zoom
+              </div>
             ` : `
               <div class="text-center text-slate-300">
                 <svg class="w-10 h-10 mx-auto mb-1" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
@@ -835,13 +856,13 @@ function renderLeaderCards(stats, totalVotes) {
 }
 
 /**
- * Render Peringkat Lengkap per Rasa (Diurutkan dari Suara Terbanyak)
+ * Render Peringkat Lengkap per Rasa (Dengan Gambar Thumbnail & Fitur Zoom In/Out)
  */
 function renderRankingsList(stats, totalVotes) {
   const container = document.getElementById('results-rankings-container');
   if (!container) return;
 
-  container.innerHTML = CATEGORIES.map((cat) => {
+  container.innerHTML = CATEGORIES.map((cat, catIdx) => {
     const catStats = stats[cat.id];
     
     // Siapkan list opsi terurut DESC
@@ -852,39 +873,74 @@ function renderRankingsList(stats, totalVotes) {
     }).sort((a, b) => b.count - a.count);
 
     return `
-      <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-sm">
-        <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
+      <div class="bg-white rounded-3xl border border-slate-200 p-4 sm:p-6 shadow-sm">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4 gap-2">
           <div class="flex items-center gap-2.5">
             <span class="w-3 h-3 rounded-full ${cat.theme.dotColor}"></span>
             <h4 class="font-black text-base text-slate-900">${escapeHtml(cat.name)}</h4>
           </div>
-          <span class="text-xs font-bold text-slate-400">${cat.optionsCount} Varian</span>
+          <button 
+            type="button" 
+            onclick="window.openCatalogLightbox(${catIdx}, event)" 
+            class="px-3 py-1 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer shadow-2xs"
+            title="Lihat semua varian ${cat.name} dalam satu lembar poster"
+          >
+            <span>🖼️</span> <span>Katalog (${cat.optionsCount})</span>
+          </button>
         </div>
 
-        <div class="space-y-3">
+        <div class="space-y-2.5">
           ${sortedOptions.map((item, rankIdx) => {
             const isLeader = rankIdx === 0 && item.count > 0;
+            const optLetter = item.opt;
+            const optIdx = cat.options.indexOf(optLetter);
+            const imagePath = `${cat.folder}/${cat.filePrefix}${optLetter}.jpeg`;
+
             return `
-              <div class="flex items-center gap-3">
+              <div class="flex items-center gap-2.5 sm:gap-3 p-1.5 rounded-2xl hover:bg-slate-50 transition-colors">
                 <!-- Peringkat # -->
-                <span class="w-6 text-center text-xs font-extrabold ${isLeader ? 'text-amber-600 font-black' : 'text-slate-400'}">
+                <span class="w-6 text-center text-xs font-extrabold ${isLeader ? 'text-amber-600 font-black' : 'text-slate-400'} shrink-0">
                   ${isLeader ? '🏆' : `#${rankIdx + 1}`}
                 </span>
 
-                <!-- Label Opsi -->
-                <span class="w-16 text-xs font-black text-slate-800 shrink-0">
-                  Opsi ${item.opt}
-                </span>
-
-                <!-- Progress Bar Suara -->
-                <div class="flex-1 bg-slate-100 rounded-full h-3 overflow-hidden">
-                  <div class="${cat.theme.progressFill} h-full rounded-full transition-all duration-500" style="width: ${item.percentage}%"></div>
+                <!-- Thumbnail Gambar Opsi (Bisa Diklik & Zoom In/Out) -->
+                <div 
+                  onclick="window.openLightbox(${catIdx}, ${optIdx}, event)"
+                  class="relative w-11 h-14 sm:w-12 sm:h-16 rounded-xl bg-slate-50 border border-slate-200 overflow-hidden flex items-center justify-center p-0.5 shrink-0 cursor-zoom-in group shadow-xs hover:border-orange-500 hover:shadow-md transition-all"
+                  title="Klik untuk zoom kemasan Opsi ${optLetter}"
+                >
+                  <img 
+                    src="${imagePath}" 
+                    alt="${cat.name} Opsi ${optLetter}" 
+                    loading="lazy"
+                    onerror="window.handleImageError(this, '${escapeHtml(cat.name)}', '${optLetter}')"
+                    class="w-full h-full object-contain group-hover:scale-110 transition-transform"
+                  />
+                  <span class="absolute inset-0 bg-black/40 flex items-center justify-center text-white opacity-0 group-hover:opacity-100 transition-opacity text-xs font-bold">
+                    🔍
+                  </span>
                 </div>
 
-                <!-- Info Suara & % -->
-                <div class="w-20 text-right shrink-0">
-                  <span class="text-xs font-extrabold text-slate-900">${item.count}</span>
-                  <span class="text-[11px] text-slate-400">(${item.percentage}%)</span>
+                <!-- Label & Bar -->
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center justify-between mb-1">
+                    <button 
+                      type="button"
+                      onclick="window.openLightbox(${catIdx}, ${optIdx}, event)"
+                      class="text-xs sm:text-sm font-black text-slate-800 hover:text-orange-600 flex items-center gap-1.5 truncate text-left"
+                    >
+                      <span>Opsi ${optLetter}</span>
+                      <span class="text-[10px] text-slate-400 font-normal hidden sm:inline">(zoom 🔍)</span>
+                    </button>
+                    <div class="text-right shrink-0">
+                      <span class="text-xs sm:text-sm font-black text-slate-900">${item.count}</span>
+                      <span class="text-[11px] text-slate-400 font-semibold">(${item.percentage}%)</span>
+                    </div>
+                  </div>
+                  <!-- Progress Bar Suara -->
+                  <div class="w-full bg-slate-100 rounded-full h-2.5 sm:h-3 overflow-hidden">
+                    <div class="${cat.theme.progressFill} h-full rounded-full transition-all duration-500" style="width: ${item.percentage}%"></div>
+                  </div>
                 </div>
               </div>
             `;
@@ -929,18 +985,18 @@ function renderVotersList() {
           </td>
           <td class="py-3 px-3 text-right">
             <div class="flex items-center justify-end gap-1.5 flex-wrap">
-              <span class="px-2 py-0.5 rounded-md text-[10px] font-black bg-amber-100 text-amber-800" title="Butter Sweet">
+              <button type="button" onclick="window.openLightboxByChoice('butterSweet', '${v.choices?.butterSweet}')" class="px-2 py-0.5 rounded-md text-[10px] font-black bg-amber-100 hover:bg-amber-200 text-amber-900 transition-colors cursor-pointer" title="Klik untuk lihat gambar Opsi ${v.choices?.butterSweet}">
                 BS: ${v.choices?.butterSweet || '-'}
-              </span>
-              <span class="px-2 py-0.5 rounded-md text-[10px] font-black bg-blue-100 text-blue-800" title="Original / Asin">
+              </button>
+              <button type="button" onclick="window.openLightboxByChoice('originalAsin', '${v.choices?.originalAsin}')" class="px-2 py-0.5 rounded-md text-[10px] font-black bg-blue-100 hover:bg-blue-200 text-blue-900 transition-colors cursor-pointer" title="Klik untuk lihat gambar Opsi ${v.choices?.originalAsin}">
                 Ori: ${v.choices?.originalAsin || '-'}
-              </span>
-              <span class="px-2 py-0.5 rounded-md text-[10px] font-black bg-red-100 text-red-800" title="Barbeque">
+              </button>
+              <button type="button" onclick="window.openLightboxByChoice('barbeque', '${v.choices?.barbeque}')" class="px-2 py-0.5 rounded-md text-[10px] font-black bg-red-100 hover:bg-red-200 text-red-900 transition-colors cursor-pointer" title="Klik untuk lihat gambar Opsi ${v.choices?.barbeque}">
                 BBQ: ${v.choices?.barbeque || '-'}
-              </span>
-              <span class="px-2 py-0.5 rounded-md text-[10px] font-black bg-purple-100 text-purple-800" title="Spicy Smoked Beef">
+              </button>
+              <button type="button" onclick="window.openLightboxByChoice('spicySmokedBeef', '${v.choices?.spicySmokedBeef}')" class="px-2 py-0.5 rounded-md text-[10px] font-black bg-purple-100 hover:bg-purple-200 text-purple-900 transition-colors cursor-pointer" title="Klik untuk lihat gambar Opsi ${v.choices?.spicySmokedBeef}">
                 Spicy: ${v.choices?.spicySmokedBeef || '-'}
-              </span>
+              </button>
             </div>
           </td>
         </tr>
@@ -1261,9 +1317,18 @@ window.openLightbox = function(catIdx, optIdx, event) {
   if (event) event.stopPropagation();
 
   state.lightbox.isOpen = true;
+  state.lightbox.isCatalogMode = false;
   state.lightbox.catIndex = catIdx;
   state.lightbox.optIndex = optIdx;
   
+  // Tampilkan tombol pilih dan navigasi jika sempat disembunyikan
+  const selectBtn = document.getElementById('lightbox-select-btn');
+  const prevBtn = document.getElementById('lightbox-prev');
+  const nextBtn = document.getElementById('lightbox-next');
+  if (selectBtn) selectBtn.classList.remove('hidden');
+  if (prevBtn) prevBtn.classList.remove('hidden');
+  if (nextBtn) nextBtn.classList.remove('hidden');
+
   // Reset Zoom dan Posisi
   window.resetLightboxZoom(false);
 
@@ -1274,11 +1339,83 @@ window.openLightbox = function(catIdx, optIdx, event) {
   document.body.classList.add('overflow-hidden');
 };
 
+/**
+ * Buka Lembar Poster Katalog Semua Desain (Dengan Zoom In / Out Lengkap)
+ */
+window.openCatalogLightbox = function(catIdx, event) {
+  if (event) event.stopPropagation();
+  const cat = CATEGORIES[catIdx];
+  if (!cat) return;
+
+  state.lightbox.isOpen = true;
+  state.lightbox.isCatalogMode = true;
+  state.lightbox.catIndex = catIdx;
+  state.lightbox.optIndex = 0;
+
+  window.resetLightboxZoom(false);
+
+  const badgeEl = document.getElementById('lightbox-cat-badge');
+  const titleEl = document.getElementById('lightbox-title');
+  const imgEl = document.getElementById('lightbox-img');
+  const metaEl = document.getElementById('lightbox-meta');
+  const selectBtn = document.getElementById('lightbox-select-btn');
+  const prevBtn = document.getElementById('lightbox-prev');
+  const nextBtn = document.getElementById('lightbox-next');
+
+  if (badgeEl) {
+    badgeEl.textContent = 'Katalog Semua Opsi';
+    badgeEl.className = `px-2.5 py-1 rounded-lg text-xs font-black ${cat.theme.badgeBg}`;
+  }
+
+  if (titleEl) {
+    titleEl.textContent = `Poster Lengkap: ${cat.name} (${cat.optionsCount} Varian)`;
+  }
+
+  if (imgEl) {
+    imgEl.src = cat.catalogImage;
+    imgEl.alt = `Katalog ${cat.name}`;
+    imgEl.onerror = () => window.handleImageError(imgEl, cat.name, 'ALL');
+  }
+
+  if (metaEl) {
+    metaEl.textContent = `Menampilkan semua varian ${cat.name} • Gunakan tombol + / - atau cubit layar untuk zoom in/out detail kemasan`;
+  }
+
+  if (selectBtn) selectBtn.classList.add('hidden');
+  if (prevBtn) prevBtn.classList.add('hidden');
+  if (nextBtn) nextBtn.classList.add('hidden');
+
+  const modal = document.getElementById('lightbox-modal');
+  if (modal) modal.classList.remove('hidden');
+  document.body.classList.add('overflow-hidden');
+};
+
+/**
+ * Buka Lightbox berdasarkan Kategori & Pilihan Opsi
+ */
+window.openLightboxByChoice = function(catId, optLetter, event) {
+  if (event) event.stopPropagation();
+  if (!optLetter || optLetter === '-') return;
+  const catIdx = CATEGORIES.findIndex(c => c.id === catId);
+  if (catIdx === -1) return;
+  const optIdx = CATEGORIES[catIdx].options.indexOf(optLetter);
+  if (optIdx === -1) return;
+  window.openLightbox(catIdx, optIdx, event);
+};
+
 window.closeLightbox = function(event) {
   if (event && event.target !== event.currentTarget) return;
 
   state.lightbox.isOpen = false;
+  state.lightbox.isCatalogMode = false;
   window.resetLightboxZoom(false);
+
+  const selectBtn = document.getElementById('lightbox-select-btn');
+  const prevBtn = document.getElementById('lightbox-prev');
+  const nextBtn = document.getElementById('lightbox-next');
+  if (selectBtn) selectBtn.classList.remove('hidden');
+  if (prevBtn) prevBtn.classList.remove('hidden');
+  if (nextBtn) nextBtn.classList.remove('hidden');
 
   const modal = document.getElementById('lightbox-modal');
   if (modal) modal.classList.add('hidden');
@@ -1286,6 +1423,7 @@ window.closeLightbox = function(event) {
 };
 
 window.navigateLightbox = function(step) {
+  if (state.lightbox.isCatalogMode) return;
   const cat = CATEGORIES[state.lightbox.catIndex];
   if (!cat) return;
 
@@ -1365,6 +1503,7 @@ function updateLightboxContent() {
   }
 
   if (selectBtn) {
+    selectBtn.classList.remove('hidden');
     if (isSelected) {
       selectBtn.innerHTML = `
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
