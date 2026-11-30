@@ -16,12 +16,13 @@
 // ============================================================================
 
 export const firebaseConfig = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-  projectId: "YOUR_PROJECT_ID",
-  storageBucket: "YOUR_PROJECT_ID.appspot.com",
-  messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
-  appId: "YOUR_APP_ID"
+  apiKey: "AIzaSyDa8DbKp8BFbTvP0r3HBImJEG3VFdWhAO4",
+  authDomain: "cibzy-voting.firebaseapp.com",
+  projectId: "cibzy-voting",
+  storageBucket: "cibzy-voting.firebasestorage.app",
+  messagingSenderId: "1049813898274",
+  appId: "1:1049813898274:web:0df210800869a674ebe67b",
+  measurementId: "G-KQ2C5J2WSV"
 };
 
 /**
@@ -32,9 +33,9 @@ export const firebaseConfig = {
  */
 export function isFirebaseConfigured(config = firebaseConfig) {
   if (!config) return false;
-  const isPlaceholder = 
-    !config.apiKey || 
-    config.apiKey === "YOUR_API_KEY" || 
+  const isPlaceholder =
+    !config.apiKey ||
+    config.apiKey === "YOUR_API_KEY" ||
     config.projectId === "YOUR_PROJECT_ID" ||
     config.projectId.includes("YOUR_PROJECT");
   return !isPlaceholder;
