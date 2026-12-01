@@ -151,6 +151,42 @@
   <!-- ==================== MAIN CONTENT CONTAINER ==================== -->
   <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 pb-28">
 
+    <!-- BAR PILIHAN BATCH (Tampil hanya jika Batch 2 sudah dibuka untuk publik ATAU saat Admin login) -->
+    <div id="batch-switcher-bar" class="hidden mb-5 bg-white rounded-2xl border border-slate-200 p-2 sm:p-2.5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <div class="flex items-center gap-2 px-2">
+        <span class="text-xs font-black text-slate-700 uppercase tracking-wider">Pilih Edisi Voting:</span>
+        <span id="batch-lock-badge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-100 text-amber-800 border border-amber-200">
+          🔒 Batch 2 Terkunci (Admin Only)
+        </span>
+      </div>
+      <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl">
+        <button id="btn-batch-1" type="button" onclick="window.switchBatch('batch1')"
+          class="flex-1 sm:flex-initial px-4 py-2 rounded-lg text-xs font-black transition-all bg-white text-orange-600 shadow-sm">
+          Batch 1 (Awal)
+        </button>
+        <button id="btn-batch-2" type="button" onclick="window.switchBatch('batch2')"
+          class="flex-1 sm:flex-initial px-4 py-2 rounded-lg text-xs font-bold transition-all text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1.5">
+          <span>Batch 2 (Kemasan Baru)</span>
+          <span id="btn-batch-2-lock-icon" class="text-[10px]">🔒</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- BANNER MODE PREVIEW ADMIN UNTUK BATCH 2 -->
+    <div id="admin-preview-batch2-banner" class="hidden mb-5 bg-slate-900 text-white rounded-2xl p-4 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-3 border border-slate-700">
+      <div class="flex items-center gap-3">
+        <span class="w-9 h-9 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-lg shrink-0">🔒</span>
+        <div>
+          <p class="text-xs sm:text-sm font-black text-amber-400">Mode Preview Admin — Batch 2 Masih Terkunci</p>
+          <p class="text-[11px] text-slate-300">Pemilih umum belum bisa melihat halaman Batch 2 ini sampai Anda membukanya di Panel Admin.</p>
+        </div>
+      </div>
+      <button type="button" onclick="window.toggleBatch2Public()"
+        class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-black text-xs shadow-sm transition-all shrink-0">
+        🔓 Buka untuk Publik Sekarang
+      </button>
+    </div>
+
     <!-- Loading Screen Awal -->
     <div id="app-loading" class="flex flex-col items-center justify-center py-20 text-center">
       <div class="relative w-14 h-14 mb-4">
@@ -243,20 +279,8 @@
             <h2 class="text-base sm:text-lg font-black text-slate-900 leading-tight">Pilih Desain Kemasan Favorit</h2>
             <p class="text-[11px] sm:text-xs text-slate-500">Pilih 1 opsi di masing-masing dari 4 kategori rasa.</p>
           </div>
-          <!-- Quick jump pills to categories -->
-          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1">
-            <a href="#cat-butterSweet" class="px-3 py-1.5 rounded-xl text-xs font-black bg-amber-100 text-amber-900 hover:bg-amber-200 active:scale-95 transition-all whitespace-nowrap shadow-sm border border-amber-200 flex items-center gap-1.5">
-              <span>🧈</span> Butter Sweet
-            </a>
-            <a href="#cat-originalAsin" class="px-3 py-1.5 rounded-xl text-xs font-black bg-blue-100 text-blue-900 hover:bg-blue-200 active:scale-95 transition-all whitespace-nowrap shadow-sm border border-blue-200 flex items-center gap-1.5">
-              <span>🌊</span> Original / Asin
-            </a>
-            <a href="#cat-barbeque" class="px-3 py-1.5 rounded-xl text-xs font-black bg-red-100 text-red-900 hover:bg-red-200 active:scale-95 transition-all whitespace-nowrap shadow-sm border border-red-200 flex items-center gap-1.5">
-              <span>🍖</span> Barbeque
-            </a>
-            <a href="#cat-spicySmokedBeef" class="px-3 py-1.5 rounded-xl text-xs font-black bg-purple-100 text-purple-900 hover:bg-purple-200 active:scale-95 transition-all whitespace-nowrap shadow-sm border border-purple-200 flex items-center gap-1.5">
-              <span>🥩</span> Spicy Beef
-            </a>
+          <!-- Quick jump pills to categories (Di-render dinamis sesuai Batch aktif) -->
+          <div id="quick-nav-pills-container" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1">
           </div>
         </div>
 
@@ -312,19 +336,7 @@
             </h4>
             <p class="text-xs text-slate-500">Lihat poster ringkasan semua varian per rasa (bisa di-zoom in / zoom out).</p>
           </div>
-          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
-            <button onclick="window.openCatalogLightbox(0, event)" class="px-3 py-1.5 rounded-xl text-xs font-black bg-amber-100 text-amber-900 hover:bg-amber-200 active:scale-95 transition-all whitespace-nowrap border border-amber-200 flex items-center gap-1 shadow-2xs">
-              🧈 Butter Sweet (10)
-            </button>
-            <button onclick="window.openCatalogLightbox(1, event)" class="px-3 py-1.5 rounded-xl text-xs font-black bg-blue-100 text-blue-900 hover:bg-blue-200 active:scale-95 transition-all whitespace-nowrap border border-blue-200 flex items-center gap-1 shadow-2xs">
-              🌊 Original Asin (8)
-            </button>
-            <button onclick="window.openCatalogLightbox(2, event)" class="px-3 py-1.5 rounded-xl text-xs font-black bg-red-100 text-red-900 hover:bg-red-200 active:scale-95 transition-all whitespace-nowrap border border-red-200 flex items-center gap-1 shadow-2xs">
-              🍖 Barbeque (3)
-            </button>
-            <button onclick="window.openCatalogLightbox(3, event)" class="px-3 py-1.5 rounded-xl text-xs font-black bg-purple-100 text-purple-900 hover:bg-purple-200 active:scale-95 transition-all whitespace-nowrap border border-purple-200 flex items-center gap-1 shadow-2xs">
-              🥩 Spicy Beef (2)
-            </button>
+          <div id="results-catalog-buttons" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
           </div>
         </div>
       </div>
@@ -437,6 +449,34 @@
           <button onclick="window.adminLogout()" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 hover:text-slate-900 transition-colors self-start sm:self-auto">
             Keluar Admin
           </button>
+        </div>
+
+        <!-- KONTROL EDISI BATCH 2 (KUNCI / BUKA UNTUK PUBLIK) -->
+        <div class="bg-gradient-to-br from-slate-900 to-slate-800 rounded-3xl border border-slate-700 p-5 sm:p-6 shadow-md text-white">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="space-y-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-orange-500 text-white uppercase tracking-wider">Edisi Baru</span>
+                <span id="admin-batch2-status-badge" class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-amber-500/20 text-amber-300 border border-amber-400/30">
+                  🔒 Terkunci (Hanya Admin)
+                </span>
+              </div>
+              <h3 class="text-base sm:text-lg font-black text-white">Batch 2: Balado, Barbeque, Spicy Beef & Butter Sweet</h3>
+              <p class="text-xs text-slate-300 max-w-2xl">
+                Saat terkunci, pemilih umum hanya melihat Batch 1. Anda bisa melihat/mengecek gambar Batch 2 terlebih dahulu lewat tombol <strong>Preview Batch 2</strong>, lalu buka kunci jika sudah siap di-share ke publik.
+              </p>
+            </div>
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 shrink-0">
+              <button type="button" onclick="window.previewBatch2AsAdmin()"
+                class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs border border-white/15 transition-all flex items-center justify-center gap-1.5">
+                <span>👁️</span> <span>Preview Batch 2</span>
+              </button>
+              <button type="button" id="admin-toggle-batch2-btn" onclick="window.toggleBatch2Public()"
+                class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-black text-xs shadow-lg transition-all flex items-center justify-center gap-1.5">
+                <span id="admin-toggle-batch2-text">🔓 Buka Batch 2 untuk Publik</span>
+              </button>
+            </div>
+          </div>
         </div>
 
         <!-- KONTROL UTAMA: BUKA/TUTUP SESI, EXPORT CSV, RESET -->
@@ -580,12 +620,8 @@
           <p id="sticky-progress-text" class="text-xs sm:text-sm font-extrabold text-slate-900">0 / 4 Kategori Dipilih</p>
           <p id="sticky-hint-text" class="text-[11px] text-slate-500">Pilih 1 desain di setiap kategori rasa</p>
         </div>
-        <!-- Dot Indicators 4 Kategori -->
+        <!-- Dot Indicators 4 Kategori (Di-render dinamis) -->
         <div id="sticky-dots-container" class="flex items-center gap-1.5">
-          <span id="dot-butter_sweet" class="w-3 h-3 rounded-full bg-slate-200 border border-slate-300 transition-colors" title="Butter Sweet"></span>
-          <span id="dot-original_asin" class="w-3 h-3 rounded-full bg-slate-200 border border-slate-300 transition-colors" title="Original / Asin"></span>
-          <span id="dot-barbeque" class="w-3 h-3 rounded-full bg-slate-200 border border-slate-300 transition-colors" title="Barbeque"></span>
-          <span id="dot-spicy_smoked_beef" class="w-3 h-3 rounded-full bg-slate-200 border border-slate-300 transition-colors" title="Spicy Smoked Beef"></span>
         </div>
       </div>
 
@@ -703,7 +739,7 @@
   <div id="toast-container" class="fixed top-20 right-4 left-4 sm:left-auto sm:w-96 z-50 flex flex-col gap-2.5 pointer-events-none"></div>
 
   <!-- ==================== LOGIKA UTAMA (ES MODULES) ==================== -->
-  <script type="module" src="app.js?v=2.6"></script>
+  <script type="module" src="app.js?v=3.0"></script>
 
   <!-- Deteksi & Penanganan jika dibuka via protokol file:// -->
   <script>

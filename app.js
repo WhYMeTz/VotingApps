@@ -2,7 +2,7 @@
 // APP.JS — LOGIKA APLIKASI VOTING DESAIN KEMASAN CIBZY (ES MODULES)
 // ============================================================================
 
-import { firebaseConfig, isFirebaseConfigured } from './firebase-config.js?v=2.6';
+import { firebaseConfig, isFirebaseConfigured } from './firebase-config.js?v=3.0';
 
 // Firebase v11 CDN (Modular SDK)
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
@@ -112,10 +112,133 @@ export const CATEGORIES = [
   }
 ];
 
+export const CATEGORIES_BATCH_2 = [
+  {
+    id: 'balado',
+    name: 'Balado',
+    shortName: 'Balado',
+    emoji: '🌶️',
+    badgeShort: 'BLD',
+    folder: 'assets_batch2/1_Balado',
+    catalogImage: 'assets_batch2/0_Katalog_Siap_Share_WA/Katalog_1_Balado.jpg',
+    filePrefix: 'Balado_Opsi_',
+    optionsCount: 9, // A s/d I
+    options: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I'],
+    theme: {
+      accent: 'orange',
+      headerBg: 'bg-gradient-to-r from-orange-600 to-amber-500',
+      headerText: 'text-white',
+      badgeBg: 'bg-orange-100 text-orange-900 border-orange-300',
+      activeBorder: 'border-orange-600 ring-2 ring-orange-500/40 bg-orange-50/20',
+      selectedRadio: 'bg-orange-600 border-orange-600 text-white',
+      dotColor: 'bg-orange-600 border-orange-700',
+      progressFill: 'bg-orange-600',
+      cardTag: 'bg-orange-50 text-orange-800',
+      champBorder: 'border-orange-300 bg-orange-50/50',
+    }
+  },
+  {
+    id: 'barbeque',
+    name: 'Barbeque',
+    shortName: 'Barbeque',
+    emoji: '🍖',
+    badgeShort: 'BBQ',
+    folder: 'assets_batch2/2_Barbeque',
+    catalogImage: 'assets_batch2/0_Katalog_Siap_Share_WA/Katalog_2_Barbeque.jpg',
+    filePrefix: 'Barbeque_Opsi_',
+    optionsCount: 8, // A s/d H
+    options: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'],
+    theme: {
+      accent: 'red',
+      headerBg: 'bg-gradient-to-r from-red-600 to-orange-500',
+      headerText: 'text-white',
+      badgeBg: 'bg-red-100 text-red-900 border-red-300',
+      activeBorder: 'border-red-600 ring-2 ring-red-500/40 bg-red-50/20',
+      selectedRadio: 'bg-red-600 border-red-600 text-white',
+      dotColor: 'bg-red-600 border-red-700',
+      progressFill: 'bg-red-600',
+      cardTag: 'bg-red-50 text-red-800',
+      champBorder: 'border-red-300 bg-red-50/50',
+    }
+  },
+  {
+    id: 'spicySmokedBeef',
+    name: 'Spicy Smoked Beef',
+    shortName: 'Spicy Beef',
+    emoji: '🥩',
+    badgeShort: 'Spicy',
+    folder: 'assets_batch2/3_Spicy_Smoked_Beef',
+    catalogImage: 'assets_batch2/0_Katalog_Siap_Share_WA/Katalog_3_Spicy_Smoked_Beef.jpg',
+    filePrefix: 'SpicySmokedBeef_Opsi_',
+    optionsCount: 7, // A s/d G
+    options: ['A', 'B', 'C', 'D', 'E', 'F', 'G'],
+    theme: {
+      accent: 'purple',
+      headerBg: 'bg-gradient-to-r from-purple-600 to-fuchsia-600',
+      headerText: 'text-white',
+      badgeBg: 'bg-purple-100 text-purple-900 border-purple-300',
+      activeBorder: 'border-purple-600 ring-2 ring-purple-500/40 bg-purple-50/20',
+      selectedRadio: 'bg-purple-600 border-purple-600 text-white',
+      dotColor: 'bg-purple-600 border-purple-700',
+      progressFill: 'bg-purple-600',
+      cardTag: 'bg-purple-50 text-purple-800',
+      champBorder: 'border-purple-300 bg-purple-50/50',
+    }
+  },
+  {
+    id: 'butterSweet',
+    name: 'Butter Sweet',
+    shortName: 'Butter Sweet',
+    emoji: '🧈',
+    badgeShort: 'BS',
+    folder: 'assets_batch2/4_Butter_Sweet',
+    catalogImage: 'assets_batch2/0_Katalog_Siap_Share_WA/Katalog_4_Butter_Sweet.jpg',
+    filePrefix: 'ButterSweet_Opsi_',
+    optionsCount: 5, // A s/d E
+    options: ['A', 'B', 'C', 'D', 'E'],
+    theme: {
+      accent: 'amber',
+      headerBg: 'bg-gradient-to-r from-amber-500 to-yellow-500',
+      headerText: 'text-white',
+      badgeBg: 'bg-amber-100 text-amber-900 border-amber-300',
+      activeBorder: 'border-amber-500 ring-2 ring-amber-400/40 bg-amber-50/20',
+      selectedRadio: 'bg-amber-500 border-amber-500 text-white',
+      dotColor: 'bg-amber-500 border-amber-600',
+      progressFill: 'bg-amber-500',
+      cardTag: 'bg-amber-50 text-amber-800',
+      champBorder: 'border-amber-300 bg-amber-50/50',
+    }
+  }
+];
+
+export const BATCHES = {
+  batch1: {
+    id: 'batch1',
+    label: 'Batch 1',
+    collectionName: 'votes',
+    storageKeyVote: 'cibzy_voted_session',
+    categories: CATEGORIES
+  },
+  batch2: {
+    id: 'batch2',
+    label: 'Batch 2 (Kemasan Baru)',
+    collectionName: 'votes_batch2',
+    storageKeyVote: 'cibzy_voted_batch2',
+    categories: CATEGORIES_BATCH_2
+  }
+};
+
+const CATEGORY_META_DEFAULTS = {
+  butterSweet: { emoji: '🧈', badgeShort: 'BS' },
+  originalAsin: { emoji: '🌊', badgeShort: 'Ori' },
+  barbeque: { emoji: '🍖', badgeShort: 'BBQ' },
+  spicySmokedBeef: { emoji: '🥩', badgeShort: 'Spicy' },
+  balado: { emoji: '🌶️', badgeShort: 'BLD' }
+};
+
 const DEFAULT_ADMIN_PIN = 'cibzy50';
 const DEFAULT_TARGET_VOTERS = 50;
-const STORAGE_KEY_VOTE = 'cibzy_voted_session';
-const STORAGE_KEY_LOCAL_VOTES = 'cibzy_mock_votes';
+const STORAGE_KEY_LOCAL_VOTES = 'cibzy_mock_votes_v2';
 const STORAGE_KEY_LOCAL_SETTINGS = 'cibzy_mock_settings';
 
 // ============================================================================
@@ -123,29 +246,43 @@ const STORAGE_KEY_LOCAL_SETTINGS = 'cibzy_mock_settings';
 // ============================================================================
 const state = {
   activeTab: 'voting', // 'voting' | 'results' | 'admin'
+  currentBatch: 'batch1', // 'batch1' | 'batch2'
   isAdminLoggedIn: false,
   isFirebaseActive: false,
 
-  // Data dari Firestore
-  votes: [],
+  // Data dari Firestore per Batch
+  votesByBatch: {
+    batch1: [],
+    batch2: []
+  },
   settings: {
     isOpen: true,
     targetVoters: DEFAULT_TARGET_VOTERS,
-    adminPin: DEFAULT_ADMIN_PIN
+    adminPin: DEFAULT_ADMIN_PIN,
+    batch2Public: false // Terkunci untuk publik secara default!
   },
 
-  // Input User
+  // Input User per Batch
   voterName: '',
-  selectedChoices: {
-    butterSweet: null,
-    originalAsin: null,
-    barbeque: null,
-    spicySmokedBeef: null
+  selectedChoicesByBatch: {
+    batch1: {
+      butterSweet: null,
+      originalAsin: null,
+      barbeque: null,
+      spicySmokedBeef: null
+    },
+    batch2: {
+      balado: null,
+      barbeque: null,
+      spicySmokedBeef: null,
+      butterSweet: null
+    }
   },
 
   // Lightbox State
   lightbox: {
     isOpen: false,
+    isCatalogMode: false,
     catIndex: 0,
     optIndex: 0,
     zoom: 1,
@@ -160,8 +297,32 @@ const state = {
   }
 };
 
+function getCurrentBatchId() {
+  if (state.currentBatch === 'batch2' && (state.settings.batch2Public || state.isAdminLoggedIn)) {
+    return 'batch2';
+  }
+  return 'batch1';
+}
+
+function getCurrentBatch() {
+  return BATCHES[getCurrentBatchId()];
+}
+
+function getActiveCategories() {
+  return getCurrentBatch().categories;
+}
+
+function getActiveVotes() {
+  return state.votesByBatch[getCurrentBatchId()] || [];
+}
+
+function getActiveChoices() {
+  return state.selectedChoicesByBatch[getCurrentBatchId()];
+}
+
 let db = null;
-let unsubscribeVotes = null;
+let unsubscribeVotesBatch1 = null;
+let unsubscribeVotesBatch2 = null;
 let unsubscribeSettings = null;
 
 // ============================================================================
@@ -190,7 +351,10 @@ async function initApp() {
     initLocalMode();
   }
 
-  // Render Struktur Kategori Voting
+  // Render Struktur Kategori Voting & UI Dinamis
+  renderQuickNavPills();
+  renderStickyDots();
+  renderResultsCatalogButtons();
   renderVotingCategories();
 
   // Setup Event Listeners
@@ -198,6 +362,7 @@ async function initApp() {
 
   // Cek Status LocalStorage (Anti Double-Vote Sederhana)
   checkLocalVotedStatus();
+  updateBatchUI();
 
   // Sembunyikan Loading Screen
   if (loadingEl) loadingEl.classList.add('hidden');
@@ -207,7 +372,44 @@ async function initApp() {
 }
 
 /**
- * Setup Real-time Listener ke Firestore (Collection `votes` & Doc `settings/votingStatus`)
+ * Helper untuk membuat listener real-time Firestore per Batch
+ */
+function attachVotesListener(batchId, collectionName) {
+  try {
+    const votesColRef = collection(db, collectionName);
+    return onSnapshot(votesColRef, (snapshot) => {
+      const votesList = [];
+      snapshot.forEach((docSnap) => {
+        const d = docSnap.data();
+        votesList.push({
+          id: docSnap.id,
+          voterName: d.voterName || 'Anonim',
+          choices: d.choices || {},
+          createdAt: d.createdAt ? (d.createdAt.toDate ? d.createdAt.toDate() : new Date(d.createdAt)) : new Date()
+        });
+      });
+
+      votesList.sort((a, b) => b.createdAt - a.createdAt);
+      state.votesByBatch[batchId] = votesList;
+
+      if (getCurrentBatchId() === batchId) {
+        renderResultsTab();
+        updateHeaderBadges();
+      }
+    }, (error) => {
+      console.error(`Error Firestore onSnapshot (${collectionName}):`, error);
+      if (batchId === 'batch1') {
+        showToast('Gagal memuat snapshot votes real-time: ' + error.message, 'error');
+      }
+    });
+  } catch (e) {
+    console.error(`Error attaching listener (${collectionName}):`, e);
+    return null;
+  }
+}
+
+/**
+ * Setup Real-time Listener ke Firestore (Collection `votes`, `votes_batch2` & Doc `settings/votingStatus`)
  */
 function listenToFirestore() {
   if (!db) return;
@@ -222,16 +424,29 @@ function listenToFirestore() {
         // Prioritaskan target 50 jika di database belum ada atau masih nilai lama
         state.settings.targetVoters = (data.targetVoters && data.targetVoters !== 20) ? data.targetVoters : DEFAULT_TARGET_VOTERS;
         state.settings.adminPin = data.adminPin || DEFAULT_ADMIN_PIN;
+        state.settings.batch2Public = data.batch2Public ?? false;
       } else {
         // Buat default doc jika belum ada (hanya settings, data votes sama sekali tidak disentuh)
         setDoc(settingsDocRef, {
           isOpen: true,
           targetVoters: DEFAULT_TARGET_VOTERS,
-          adminPin: DEFAULT_ADMIN_PIN
+          adminPin: DEFAULT_ADMIN_PIN,
+          batch2Public: false
         }, { merge: true }).catch(() => { });
         state.settings.isOpen = true;
         state.settings.targetVoters = DEFAULT_TARGET_VOTERS;
         state.settings.adminPin = DEFAULT_ADMIN_PIN;
+        state.settings.batch2Public = false;
+      }
+
+      // Jika Batch 2 baru dikunci dan user non-admin sedang melihat Batch 2, kembalikan ke Batch 1
+      if (!state.settings.batch2Public && !state.isAdminLoggedIn && state.currentBatch === 'batch2') {
+        state.currentBatch = 'batch1';
+        renderQuickNavPills();
+        renderStickyDots();
+        renderResultsCatalogButtons();
+        renderVotingCategories();
+        checkLocalVotedStatus();
       }
 
       const targetInput = document.getElementById('target-voters-input');
@@ -240,7 +455,9 @@ function listenToFirestore() {
       }
 
       updateVotingSessionUI();
+      updateBatchUI();
       renderResultsTab();
+      updateHeaderBadges();
     }, (error) => {
       console.warn('Listener settings error:', error);
     });
@@ -248,35 +465,9 @@ function listenToFirestore() {
     console.error('Error attaching settings listener:', e);
   }
 
-  // 2. Listener Votes (Real-time snapshot)
-  try {
-    const votesColRef = collection(db, 'votes');
-    unsubscribeVotes = onSnapshot(votesColRef, (snapshot) => {
-      const votesList = [];
-      snapshot.forEach((docSnap) => {
-        const d = docSnap.data();
-        votesList.push({
-          id: docSnap.id,
-          voterName: d.voterName || 'Anonim',
-          choices: d.choices || {},
-          createdAt: d.createdAt ? (d.createdAt.toDate ? d.createdAt.toDate() : new Date(d.createdAt)) : new Date()
-        });
-      });
-
-      // Sort DESC berdasarkan waktu
-      votesList.sort((a, b) => b.createdAt - a.createdAt);
-      state.votes = votesList;
-
-      // Update UI Hasil & Nav
-      renderResultsTab();
-      updateHeaderBadges();
-    }, (error) => {
-      console.error('Error Firestore onSnapshot votes:', error);
-      showToast('Gagal memuat snapshot votes real-time: ' + error.message, 'error');
-    });
-  } catch (e) {
-    console.error('Error attaching votes listener:', e);
-  }
+  // 2. Listener Votes Batch 1 & Batch 2 (Real-time snapshot)
+  unsubscribeVotesBatch1 = attachVotesListener('batch1', BATCHES.batch1.collectionName);
+  unsubscribeVotesBatch2 = attachVotesListener('batch2', BATCHES.batch2.collectionName);
 }
 
 /**
@@ -289,7 +480,7 @@ function initLocalMode() {
   try {
     const savedSettings = localStorage.getItem(STORAGE_KEY_LOCAL_SETTINGS);
     if (savedSettings) {
-      state.settings = JSON.parse(savedSettings);
+      state.settings = { ...state.settings, ...JSON.parse(savedSettings) };
     }
   } catch (e) { }
 
@@ -298,14 +489,15 @@ function initLocalMode() {
     const savedVotes = localStorage.getItem(STORAGE_KEY_LOCAL_VOTES);
     if (savedVotes) {
       const parsed = JSON.parse(savedVotes);
-      state.votes = parsed.map(v => ({
-        ...v,
-        createdAt: new Date(v.createdAt)
-      }));
+      state.votesByBatch = {
+        batch1: (parsed.batch1 || []).map(v => ({ ...v, createdAt: new Date(v.createdAt) })),
+        batch2: (parsed.batch2 || []).map(v => ({ ...v, createdAt: new Date(v.createdAt) }))
+      };
     }
   } catch (e) { }
 
   updateVotingSessionUI();
+  updateBatchUI();
   renderResultsTab();
   updateHeaderBadges();
 }
@@ -313,8 +505,145 @@ function initLocalMode() {
 function saveLocalState() {
   try {
     localStorage.setItem(STORAGE_KEY_LOCAL_SETTINGS, JSON.stringify(state.settings));
-    localStorage.setItem(STORAGE_KEY_LOCAL_VOTES, JSON.stringify(state.votes));
+    localStorage.setItem(STORAGE_KEY_LOCAL_VOTES, JSON.stringify(state.votesByBatch));
   } catch (e) { }
+}
+
+/**
+ * Pindah Edisi Batch (Batch 1 vs Batch 2)
+ */
+window.switchBatch = function(batchId) {
+  if (batchId === 'batch2' && !state.settings.batch2Public && !state.isAdminLoggedIn) {
+    showToast('Batch 2 masih dikunci oleh Admin.', 'warning');
+    return;
+  }
+
+  state.currentBatch = batchId;
+  renderQuickNavPills();
+  renderStickyDots();
+  renderResultsCatalogButtons();
+  renderVotingCategories();
+  checkLocalVotedStatus();
+  renderResultsTab();
+  updateHeaderBadges();
+  updateBatchUI();
+};
+
+function updateBatchUI() {
+  const switcherBar = document.getElementById('batch-switcher-bar');
+  const lockBadge = document.getElementById('batch-lock-badge');
+  const btnBatch1 = document.getElementById('btn-batch-1');
+  const btnBatch2 = document.getElementById('btn-batch-2');
+  const btnBatch2LockIcon = document.getElementById('btn-batch-2-lock-icon');
+  const previewBanner = document.getElementById('admin-preview-batch2-banner');
+
+  const isBatch2Open = Boolean(state.settings.batch2Public);
+  const canSeeBatch2 = isBatch2Open || state.isAdminLoggedIn;
+  const activeBatchId = getCurrentBatchId();
+
+  // Tampilkan switcher hanya jika Batch 2 sudah dibuka untuk publik ATAU Admin sedang login
+  if (switcherBar) {
+    if (canSeeBatch2) {
+      switcherBar.classList.remove('hidden');
+    } else {
+      switcherBar.classList.add('hidden');
+    }
+  }
+
+  if (lockBadge) {
+    if (!isBatch2Open && state.isAdminLoggedIn) {
+      lockBadge.classList.remove('hidden');
+    } else {
+      lockBadge.classList.add('hidden');
+    }
+  }
+
+  if (btnBatch2LockIcon) {
+    btnBatch2LockIcon.textContent = isBatch2Open ? '🆕' : '🔒';
+  }
+
+  if (btnBatch1 && btnBatch2) {
+    const activeCls = 'flex-1 sm:flex-initial px-4 py-2 rounded-lg text-xs font-black transition-all bg-white text-orange-600 shadow-sm flex items-center justify-center gap-1.5';
+    const inactiveCls = 'flex-1 sm:flex-initial px-4 py-2 rounded-lg text-xs font-bold transition-all text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1.5';
+    btnBatch1.className = activeBatchId === 'batch1' ? activeCls : inactiveCls;
+    btnBatch2.className = activeBatchId === 'batch2' ? activeCls : inactiveCls;
+  }
+
+  // Banner mode preview Admin saat melihat Batch 2 yang masih terkunci
+  if (previewBanner) {
+    if (activeBatchId === 'batch2' && !isBatch2Open && state.isAdminLoggedIn) {
+      previewBanner.classList.remove('hidden');
+    } else {
+      previewBanner.classList.add('hidden');
+    }
+  }
+
+  // Update Kontrol Batch 2 di Admin Panel
+  const adminBadge = document.getElementById('admin-batch2-status-badge');
+  const adminToggleBtn = document.getElementById('admin-toggle-batch2-btn');
+  const adminToggleText = document.getElementById('admin-toggle-batch2-text');
+
+  if (adminBadge) {
+    if (isBatch2Open) {
+      adminBadge.textContent = '🔓 Dibuka untuk Publik';
+      adminBadge.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/20 text-emerald-300 border border-emerald-400/30';
+    } else {
+      adminBadge.textContent = '🔒 Terkunci (Hanya Admin)';
+      adminBadge.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-black bg-amber-500/20 text-amber-300 border border-amber-400/30';
+    }
+  }
+
+  if (adminToggleBtn && adminToggleText) {
+    if (isBatch2Open) {
+      adminToggleBtn.className = 'px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-black text-xs shadow-lg transition-all flex items-center justify-center gap-1.5';
+      adminToggleText.textContent = '🔒 Kunci Kembali Batch 2';
+    } else {
+      adminToggleBtn.className = 'px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-black text-xs shadow-lg transition-all flex items-center justify-center gap-1.5';
+      adminToggleText.textContent = '🔓 Buka Batch 2 untuk Publik';
+    }
+  }
+}
+
+function renderQuickNavPills() {
+  const container = document.getElementById('quick-nav-pills-container');
+  if (!container) return;
+
+  const cats = getActiveCategories();
+  container.innerHTML = cats.map((cat) => {
+    const meta = CATEGORY_META_DEFAULTS[cat.id] || { emoji: '📦' };
+    const emoji = cat.emoji || meta.emoji;
+    return `
+      <a href="#cat-${cat.id}" class="px-3 py-1.5 rounded-xl text-xs font-black ${cat.theme.badgeBg} hover:opacity-90 active:scale-95 transition-all whitespace-nowrap shadow-sm border flex items-center gap-1.5">
+        <span>${emoji}</span> ${escapeHtml(cat.shortName)}
+      </a>
+    `;
+  }).join('');
+}
+
+function renderStickyDots() {
+  const container = document.getElementById('sticky-dots-container');
+  if (!container) return;
+
+  const cats = getActiveCategories();
+  container.innerHTML = cats.map((cat) => `
+    <span id="dot-${cat.id}" class="w-3 h-3 rounded-full bg-slate-200 border border-slate-300 transition-colors" title="${escapeHtml(cat.shortName)}"></span>
+  `).join('');
+}
+
+function renderResultsCatalogButtons() {
+  const container = document.getElementById('results-catalog-buttons');
+  if (!container) return;
+
+  const cats = getActiveCategories();
+  container.innerHTML = cats.map((cat, idx) => {
+    const meta = CATEGORY_META_DEFAULTS[cat.id] || { emoji: '📦' };
+    const emoji = cat.emoji || meta.emoji;
+    return `
+      <button onclick="window.openCatalogLightbox(${idx}, event)" class="px-3 py-1.5 rounded-xl text-xs font-black ${cat.theme.badgeBg} hover:opacity-90 active:scale-95 transition-all whitespace-nowrap border flex items-center gap-1 shadow-2xs">
+        ${emoji} ${escapeHtml(cat.shortName)} (${cat.optionsCount})
+      </button>
+    `;
+  }).join('');
 }
 
 // ============================================================================
@@ -328,7 +657,10 @@ function renderVotingCategories() {
   const container = document.getElementById('voting-categories-container');
   if (!container) return;
 
-  container.innerHTML = CATEGORIES.map((cat, catIdx) => {
+  const cats = getActiveCategories();
+  const choices = getActiveChoices();
+
+  container.innerHTML = cats.map((cat, catIdx) => {
     return `
       <section id="cat-${cat.id}" class="bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden transition-all scroll-mt-24">
         <!-- Header Kategori -->
@@ -365,7 +697,7 @@ function renderVotingCategories() {
           <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2.5 sm:gap-4">
             ${cat.options.map((optLetter, optIdx) => {
       const imagePath = `${cat.folder}/${cat.filePrefix}${optLetter}.jpeg`;
-      const isSelected = state.selectedChoices[cat.id] === optLetter;
+      const isSelected = choices[cat.id] === optLetter;
 
       return `
                 <div 
@@ -459,7 +791,8 @@ window.handleImageError = function (imgElement, catName, optLetter) {
  * Pemilihan Opsi pada Kategori
  */
 window.selectChoice = function (catId, optLetter) {
-  state.selectedChoices[catId] = optLetter;
+  const choices = getActiveChoices();
+  choices[catId] = optLetter;
   updateCategoryCardStyles(catId);
   updateStickyBar();
 };
@@ -468,10 +801,12 @@ window.selectChoice = function (catId, optLetter) {
  * Refresh visual border dan checkmark pada kategori terkait
  */
 function updateCategoryCardStyles(catId) {
-  const cat = CATEGORIES.find(c => c.id === catId);
+  const cats = getActiveCategories();
+  const cat = cats.find(c => c.id === catId);
   if (!cat) return;
 
-  const currentSelection = state.selectedChoices[catId];
+  const choices = getActiveChoices();
+  const currentSelection = choices[catId];
 
   // Update badge di header kategori
   const headerStatusEl = document.getElementById(`choice-status-${catId}`);
@@ -529,9 +864,12 @@ function updateStickyBar() {
 
   stickyBar.classList.remove('hidden');
 
+  const cats = getActiveCategories();
+  const choices = getActiveChoices();
+
   let chosenCount = 0;
-  CATEGORIES.forEach((cat) => {
-    const isChosen = Boolean(state.selectedChoices[cat.id]);
+  cats.forEach((cat) => {
+    const isChosen = Boolean(choices[cat.id]);
     if (isChosen) chosenCount++;
 
     const dot = document.getElementById(`dot-${cat.id}`);
@@ -548,10 +886,10 @@ function updateStickyBar() {
   const hintText = document.getElementById('sticky-hint-text');
   const submitBtn = document.getElementById('btn-submit-voting');
 
-  if (progressText) progressText.textContent = `${chosenCount} / 4 Kategori Dipilih`;
+  if (progressText) progressText.textContent = `${chosenCount} / ${cats.length} Kategori Dipilih`;
 
   const voterName = (document.getElementById('voter-name-input')?.value || '').trim();
-  const allCategoriesChosen = chosenCount === 4;
+  const allCategoriesChosen = chosenCount === cats.length;
   const isNameFilled = voterName.length >= 2;
 
   if (submitBtn) {
@@ -564,7 +902,7 @@ function updateStickyBar() {
         if (!isNameFilled && allCategoriesChosen) {
           hintText.textContent = 'Mohon isi nama pemilih di bagian atas.';
         } else if (!allCategoriesChosen) {
-          const unchosen = CATEGORIES.filter(c => !state.selectedChoices[c.id]).map(c => c.shortName).join(', ');
+          const unchosen = cats.filter(c => !choices[c.id]).map(c => c.shortName).join(', ');
           hintText.textContent = `Belum dipilih: ${unchosen}`;
         }
       }
@@ -591,8 +929,12 @@ window.submitAllVotes = async function () {
     if (nameError) nameError.classList.add('hidden');
   }
 
-  // Validasi 4 Kategori
-  const unselectedCats = CATEGORIES.filter(c => !state.selectedChoices[c.id]);
+  const batch = getCurrentBatch();
+  const cats = batch.categories;
+  const choices = getActiveChoices();
+
+  // Validasi Semua Kategori
+  const unselectedCats = cats.filter(c => !choices[c.id]);
   if (unselectedCats.length > 0) {
     showToast(`Mohon pilih desain untuk: ${unselectedCats.map(c => c.name).join(', ')}`, 'warning');
     const firstUnselectedEl = document.getElementById(`cat-${unselectedCats[0].id}`);
@@ -613,42 +955,42 @@ window.submitAllVotes = async function () {
   if (submitBtn) submitBtn.setAttribute('disabled', 'true');
   if (submitLabel) submitLabel.textContent = 'Mengirim voting...';
 
+  const cleanChoices = {};
+  cats.forEach(c => {
+    cleanChoices[c.id] = choices[c.id];
+  });
+
   const votePayload = {
     voterName: voterName,
-    choices: {
-      butterSweet: state.selectedChoices.butterSweet,
-      originalAsin: state.selectedChoices.originalAsin,
-      barbeque: state.selectedChoices.barbeque,
-      spicySmokedBeef: state.selectedChoices.spicySmokedBeef
-    },
+    choices: cleanChoices,
     createdAt: new Date()
   };
 
   try {
     if (state.isFirebaseActive && db) {
-      // Simpan ke Firestore
-      await addDoc(collection(db, 'votes'), {
+      // Simpan ke Firestore sesuai koleksi Batch aktif
+      await addDoc(collection(db, batch.collectionName), {
         ...votePayload,
         createdAt: serverTimestamp()
       });
     } else {
       // Simpan ke local mock votes
       votePayload.id = 'vote_' + Date.now();
-      state.votes.unshift(votePayload);
+      state.votesByBatch[batch.id].unshift(votePayload);
       saveLocalState();
       renderResultsTab();
       updateHeaderBadges();
     }
 
-    // Simpan status pemilih di localStorage (Anti Double-Vote Sederhana)
+    // Simpan status pemilih di localStorage (Anti Double-Vote Sederhana per Batch)
     const voteRecord = {
       voterName: voterName,
       choices: votePayload.choices,
       votedAt: new Date().toISOString()
     };
-    localStorage.setItem(STORAGE_KEY_VOTE, JSON.stringify(voteRecord));
+    localStorage.setItem(batch.storageKeyVote, JSON.stringify(voteRecord));
 
-    showToast(`Terima kasih, ${voterName}! Voting Anda berhasil disimpan.`, 'success');
+    showToast(`Terima kasih, ${voterName}! Voting (${batch.label}) berhasil disimpan.`, 'success');
 
     // Tampilkan banner sudah memilih & buka Tab Hasil
     checkLocalVotedStatus();
@@ -665,11 +1007,11 @@ window.submitAllVotes = async function () {
 };
 
 /**
- * Cek apakah browser ini sudah vote
+ * Cek apakah browser ini sudah vote pada Batch aktif
  */
 function hasUserAlreadyVoted() {
   try {
-    return Boolean(localStorage.getItem(STORAGE_KEY_VOTE));
+    return Boolean(localStorage.getItem(getCurrentBatch().storageKeyVote));
   } catch (e) {
     return false;
   }
@@ -679,14 +1021,18 @@ function checkLocalVotedStatus() {
   const alreadyVotedBanner = document.getElementById('already-voted-banner');
   const votingFormSection = document.getElementById('voting-form-section');
   const detailEl = document.getElementById('already-voted-detail');
+  const batch = getCurrentBatch();
 
   if (hasUserAlreadyVoted()) {
     try {
-      const record = JSON.parse(localStorage.getItem(STORAGE_KEY_VOTE));
+      const record = JSON.parse(localStorage.getItem(batch.storageKeyVote));
       if (alreadyVotedBanner) alreadyVotedBanner.classList.remove('hidden');
       if (votingFormSection) votingFormSection.classList.add('opacity-40', 'pointer-events-none');
       if (detailEl && record) {
-        detailEl.textContent = `Atas nama "${record.voterName}". Pilihan Anda: Butter Sweet (${record.choices.butterSweet}), Original (${record.choices.originalAsin}), BBQ (${record.choices.barbeque}), Spicy Beef (${record.choices.spicySmokedBeef}).`;
+        const summary = batch.categories
+          .map(c => `${c.shortName} (${record.choices?.[c.id] || '-'})`)
+          .join(', ');
+        detailEl.textContent = `Atas nama "${record.voterName}" (${batch.label}). Pilihan Anda: ${summary}.`;
       }
     } catch (e) {
       if (alreadyVotedBanner) alreadyVotedBanner.classList.remove('hidden');
@@ -703,11 +1049,14 @@ function checkLocalVotedStatus() {
  */
 window.clearUserVoteRecord = function () {
   try {
-    localStorage.removeItem(STORAGE_KEY_VOTE);
-    state.selectedChoices = { butterSweet: null, originalAsin: null, barbeque: null, spicySmokedBeef: null };
-    CATEGORIES.forEach(c => updateCategoryCardStyles(c.id));
+    const batch = getCurrentBatch();
+    localStorage.removeItem(batch.storageKeyVote);
+    batch.categories.forEach(c => {
+      state.selectedChoicesByBatch[batch.id][c.id] = null;
+      updateCategoryCardStyles(c.id);
+    });
     checkLocalVotedStatus();
-    showToast('Status vote Anda telah di-reset. Anda dapat memilih kembali.', 'info');
+    showToast(`Status vote (${batch.label}) Anda telah di-reset. Anda dapat memilih kembali.`, 'info');
   } catch (e) { }
 };
 
@@ -715,7 +1064,9 @@ window.clearUserVoteRecord = function () {
 // 6. RENDERING TAB HASIL (REAL-TIME SNAPSHOT)
 // ============================================================================
 function renderResultsTab() {
-  const totalVotes = state.votes.length;
+  const votes = getActiveVotes();
+  const cats = getActiveCategories();
+  const totalVotes = votes.length;
   const target = state.settings.targetVoters || DEFAULT_TARGET_VOTERS;
   const percentage = Math.min(100, Math.round((totalVotes / target) * 100));
 
@@ -734,16 +1085,16 @@ function renderResultsTab() {
 
   // Hitung Agregasi Suara per Kategori & Opsi
   const stats = {};
-  CATEGORIES.forEach((cat) => {
+  cats.forEach((cat) => {
     stats[cat.id] = {};
     cat.options.forEach((opt) => {
       stats[cat.id][opt] = 0;
     });
   });
 
-  state.votes.forEach((v) => {
+  votes.forEach((v) => {
     if (v.choices) {
-      CATEGORIES.forEach((cat) => {
+      cats.forEach((cat) => {
         const choice = v.choices[cat.id];
         if (choice && stats[cat.id][choice] !== undefined) {
           stats[cat.id][choice]++;
@@ -752,7 +1103,7 @@ function renderResultsTab() {
     }
   });
 
-  // 1. Render 4 Kartu Juara 1 Sementara
+  // 1. Render Kartu Juara 1 Sementara
   renderLeaderCards(stats, totalVotes);
 
   // 2. Render Peringkat Lengkap per Rasa
@@ -763,13 +1114,14 @@ function renderResultsTab() {
 }
 
 /**
- * Render 4 Kartu Juara 1 Sementara
+ * Render Kartu Juara 1 Sementara
  */
 function renderLeaderCards(stats, totalVotes) {
   const container = document.getElementById('results-leaders-grid');
   if (!container) return;
 
-  container.innerHTML = CATEGORIES.map((cat, catIdx) => {
+  const cats = getActiveCategories();
+  container.innerHTML = cats.map((cat, catIdx) => {
     const catStats = stats[cat.id];
 
     // Cari perolehan suara terbanyak
@@ -861,7 +1213,8 @@ function renderRankingsList(stats, totalVotes) {
   const container = document.getElementById('results-rankings-container');
   if (!container) return;
 
-  container.innerHTML = CATEGORIES.map((cat, catIdx) => {
+  const cats = getActiveCategories();
+  container.innerHTML = cats.map((cat, catIdx) => {
     const catStats = stats[cat.id];
 
     // Siapkan list opsi terurut DESC
@@ -890,12 +1243,12 @@ function renderRankingsList(stats, totalVotes) {
 
         <div class="space-y-2.5">
           ${sortedOptions.map((item, rankIdx) => {
-            const isLeader = rankIdx === 0 && item.count > 0;
-            const optLetter = item.opt;
-            const optIdx = cat.options.indexOf(optLetter);
-            const imagePath = `${cat.folder}/${cat.filePrefix}${optLetter}.jpeg`;
+      const isLeader = rankIdx === 0 && item.count > 0;
+      const optLetter = item.opt;
+      const optIdx = cat.options.indexOf(optLetter);
+      const imagePath = `${cat.folder}/${cat.filePrefix}${optLetter}.jpeg`;
 
-            return `
+      return `
               <div class="flex items-center gap-2.5 sm:gap-3 p-1.5 rounded-2xl hover:bg-slate-50 transition-colors">
                 <!-- Peringkat # -->
                 <span class="w-6 text-center text-xs font-extrabold ${isLeader ? 'text-amber-600 font-black' : 'text-slate-400'} shrink-0">
@@ -959,9 +1312,12 @@ function renderVotersList() {
   const tbodyEl = document.getElementById('voters-list-tbody');
   const counterEl = document.getElementById('voter-list-counter');
 
-  if (counterEl) counterEl.textContent = `Total ${state.votes.length} Pemilih`;
+  const votes = getActiveVotes();
+  const cats = getActiveCategories();
 
-  if (state.votes.length === 0) {
+  if (counterEl) counterEl.textContent = `Total ${votes.length} Pemilih`;
+
+  if (votes.length === 0) {
     if (emptyEl) emptyEl.classList.remove('hidden');
     if (tableWrapperEl) tableWrapperEl.classList.add('hidden');
     return;
@@ -971,8 +1327,19 @@ function renderVotersList() {
   if (tableWrapperEl) tableWrapperEl.classList.remove('hidden');
 
   if (tbodyEl) {
-    tbodyEl.innerHTML = state.votes.map((v, idx) => {
+    tbodyEl.innerHTML = votes.map((v, idx) => {
       const dateStr = formatDateTime(v.createdAt);
+      const choiceBadges = cats.map((cat) => {
+        const val = v.choices?.[cat.id] || '-';
+        const meta = CATEGORY_META_DEFAULTS[cat.id] || { badgeShort: cat.shortName };
+        const shortLabel = cat.badgeShort || meta.badgeShort;
+        return `
+          <button type="button" onclick="window.openLightboxByChoice('${cat.id}', '${val}')" class="px-2 py-0.5 rounded-md text-[10px] font-black ${cat.theme.badgeBg} hover:opacity-80 transition-colors cursor-pointer" title="Klik untuk lihat gambar ${escapeHtml(cat.name)} Opsi ${val}">
+            ${shortLabel}: ${val}
+          </button>
+        `;
+      }).join('');
+
       return `
         <tr class="hover:bg-slate-50/80 transition-colors">
           <td class="py-3 px-3 font-bold text-slate-400">${idx + 1}</td>
@@ -984,18 +1351,7 @@ function renderVotersList() {
           </td>
           <td class="py-3 px-3 text-right">
             <div class="flex items-center justify-end gap-1.5 flex-wrap">
-              <button type="button" onclick="window.openLightboxByChoice('butterSweet', '${v.choices?.butterSweet}')" class="px-2 py-0.5 rounded-md text-[10px] font-black bg-amber-100 hover:bg-amber-200 text-amber-900 transition-colors cursor-pointer" title="Klik untuk lihat gambar Opsi ${v.choices?.butterSweet}">
-                BS: ${v.choices?.butterSweet || '-'}
-              </button>
-              <button type="button" onclick="window.openLightboxByChoice('originalAsin', '${v.choices?.originalAsin}')" class="px-2 py-0.5 rounded-md text-[10px] font-black bg-blue-100 hover:bg-blue-200 text-blue-900 transition-colors cursor-pointer" title="Klik untuk lihat gambar Opsi ${v.choices?.originalAsin}">
-                Ori: ${v.choices?.originalAsin || '-'}
-              </button>
-              <button type="button" onclick="window.openLightboxByChoice('barbeque', '${v.choices?.barbeque}')" class="px-2 py-0.5 rounded-md text-[10px] font-black bg-red-100 hover:bg-red-200 text-red-900 transition-colors cursor-pointer" title="Klik untuk lihat gambar Opsi ${v.choices?.barbeque}">
-                BBQ: ${v.choices?.barbeque || '-'}
-              </button>
-              <button type="button" onclick="window.openLightboxByChoice('spicySmokedBeef', '${v.choices?.spicySmokedBeef}')" class="px-2 py-0.5 rounded-md text-[10px] font-black bg-purple-100 hover:bg-purple-200 text-purple-900 transition-colors cursor-pointer" title="Klik untuk lihat gambar Opsi ${v.choices?.spicySmokedBeef}">
-                Spicy: ${v.choices?.spicySmokedBeef || '-'}
-              </button>
+              ${choiceBadges}
             </div>
           </td>
         </tr>
@@ -1005,11 +1361,12 @@ function renderVotersList() {
 }
 
 function updateHeaderBadges() {
+  const votes = getActiveVotes();
   const countBadge = document.getElementById('nav-badge-count');
-  if (countBadge) countBadge.textContent = state.votes.length;
+  if (countBadge) countBadge.textContent = votes.length;
 
   const mobileCountEl = document.getElementById('mobile-voter-count');
-  if (mobileCountEl) mobileCountEl.textContent = state.votes.length;
+  if (mobileCountEl) mobileCountEl.textContent = votes.length;
 }
 
 function updateVotingSessionUI() {
@@ -1102,13 +1459,66 @@ function renderAdminDashboard() {
     if (dashboard) dashboard.classList.add('hidden');
     if (navAdminBtn) navAdminBtn.classList.add('hidden');
   }
+  updateBatchUI();
 }
 
 window.adminLogout = function () {
   state.isAdminLoggedIn = false;
+  if (!state.settings.batch2Public && state.currentBatch === 'batch2') {
+    window.switchBatch('batch1');
+  }
   renderAdminDashboard();
   window.navigateToTab('voting');
   showToast('Anda telah keluar dari panel Admin.', 'info');
+};
+
+/**
+ * Preview Batch 2 sebagai Admin (sebelum dibuka untuk publik)
+ */
+window.previewBatch2AsAdmin = function () {
+  if (!state.isAdminLoggedIn) {
+    showToast('Harus login sebagai Admin untuk preview Batch 2.', 'warning');
+    return;
+  }
+  window.switchBatch('batch2');
+  window.navigateToTab('voting');
+  showToast('Menampilkan Preview Batch 2 (hanya terlihat oleh Admin).', 'info');
+};
+
+/**
+ * Toggle Kunci / Buka Batch 2 untuk Publik
+ */
+window.toggleBatch2Public = async function () {
+  if (!state.isAdminLoggedIn) {
+    showToast('Hanya Admin yang dapat mengubah status Batch 2.', 'error');
+    return;
+  }
+  const newStatus = !state.settings.batch2Public;
+
+  try {
+    if (state.isFirebaseActive && db) {
+      await setDoc(doc(db, 'settings', 'votingStatus'), {
+        batch2Public: newStatus,
+        updatedAt: serverTimestamp()
+      }, { merge: true });
+    } else {
+      state.settings.batch2Public = newStatus;
+      saveLocalState();
+      updateBatchUI();
+    }
+
+    state.settings.batch2Public = newStatus;
+    updateBatchUI();
+    showToast(
+      newStatus
+        ? '🔓 Batch 2 sekarang DIBUKA untuk publik! Semua pemilih dapat melihat & vote Batch 2.'
+        : '🔒 Batch 2 dikunci kembali. Hanya Admin yang dapat melihatnya.',
+      newStatus ? 'success' : 'info'
+    );
+  } catch (err) {
+    console.error('Gagal toggle Batch 2:', err);
+    showToast('Gagal mengubah status Batch 2: ' + err.message, 'error');
+  }
 };
 
 /**
@@ -1197,23 +1607,27 @@ window.toggleVotingSession = async function () {
  * Export Hasil ke CSV (Rekap per Rasa & Detail Siapa Memilih Apa)
  */
 window.exportResultsToCSV = function () {
-  if (state.votes.length === 0) {
-    showToast('Belum ada data voting untuk di-export.', 'warning');
+  const batch = getCurrentBatch();
+  const cats = batch.categories;
+  const votes = getActiveVotes();
+
+  if (votes.length === 0) {
+    showToast(`Belum ada data voting (${batch.label}) untuk di-export.`, 'warning');
     return;
   }
 
   // 1. Rekap Suara per Kategori & Opsi
   const stats = {};
-  CATEGORIES.forEach((cat) => {
+  cats.forEach((cat) => {
     stats[cat.id] = {};
     cat.options.forEach((opt) => {
       stats[cat.id][opt] = 0;
     });
   });
 
-  state.votes.forEach((v) => {
+  votes.forEach((v) => {
     if (v.choices) {
-      CATEGORIES.forEach((cat) => {
+      cats.forEach((cat) => {
         const choice = v.choices[cat.id];
         if (choice && stats[cat.id][choice] !== undefined) {
           stats[cat.id][choice]++;
@@ -1222,10 +1636,10 @@ window.exportResultsToCSV = function () {
     }
   });
 
-  const total = state.votes.length;
+  const total = votes.length;
   let csvContent = '\uFEFF'; // UTF-8 BOM untuk kompatibilitas Excel
 
-  csvContent += 'LAPORAN REKAP VOTING DESAIN KEMASAN CIBZY\r\n';
+  csvContent += `LAPORAN REKAP VOTING DESAIN KEMASAN CIBZY (${batch.label.toUpperCase()})\r\n`;
   csvContent += `Tanggal Export: "${formatDateTime(new Date())}"\r\n`;
   csvContent += `Total Responden Pemilih: ${total}\r\n\r\n`;
 
@@ -1233,7 +1647,7 @@ window.exportResultsToCSV = function () {
   csvContent += '=== REKAP PEROLEHAN SUARA PER KATEGORI RASA ===\r\n';
   csvContent += 'Kategori Rasa,Opsi Kemasan,Jumlah Suara,Persentase\r\n';
 
-  CATEGORIES.forEach((cat) => {
+  cats.forEach((cat) => {
     cat.options.forEach((opt) => {
       const count = stats[cat.id][opt] || 0;
       const pct = total > 0 ? ((count / total) * 100).toFixed(1) : 0;
@@ -1245,15 +1659,13 @@ window.exportResultsToCSV = function () {
 
   // Bagian B: Detail Suara per Responden
   csvContent += '=== DETAIL PILIHAN SETIAP PEMILIH ===\r\n';
-  csvContent += 'No,Nama Pemilih,Waktu Submit,Butter Sweet,Original Asin,Barbeque,Spicy Smoked Beef\r\n';
+  const catHeaders = cats.map(c => `"${c.name}"`).join(',');
+  csvContent += `No,Nama Pemilih,Waktu Submit,${catHeaders}\r\n`;
 
-  state.votes.forEach((v, idx) => {
+  votes.forEach((v, idx) => {
     const timeStr = formatDateTime(v.createdAt);
-    const bs = v.choices?.butterSweet || '-';
-    const ori = v.choices?.originalAsin || '-';
-    const bbq = v.choices?.barbeque || '-';
-    const spicy = v.choices?.spicySmokedBeef || '-';
-    csvContent += `${idx + 1},"${escapeCsv(v.voterName)}","${timeStr}","Opsi ${bs}","Opsi ${ori}","Opsi ${bbq}","Opsi ${spicy}"\r\n`;
+    const catCols = cats.map(c => `"Opsi ${v.choices?.[c.id] || '-'}"`).join(',');
+    csvContent += `${idx + 1},"${escapeCsv(v.voterName)}","${timeStr}",${catCols}\r\n`;
   });
 
   // Download Trigger
@@ -1262,22 +1674,24 @@ window.exportResultsToCSV = function () {
   const link = document.createElement('a');
   const nowStr = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
   link.setAttribute('href', url);
-  link.setAttribute('download', `Hasil_Voting_Cibzy_${nowStr}.csv`);
+  link.setAttribute('download', `Hasil_Voting_Cibzy_${batch.id}_${nowStr}.csv`);
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
   URL.revokeObjectURL(url);
 
-  showToast('File CSV berhasil diunduh.', 'success');
+  showToast(`File CSV (${batch.label}) berhasil diunduh.`, 'success');
 };
 
 /**
- * Reset Semua Suara (Dengan Modal Konfirmasi)
+ * Reset Semua Suara pada Batch Aktif (Dengan Modal Konfirmasi)
  */
 window.promptResetVotes = function () {
+  const batch = getCurrentBatch();
+  const votes = getActiveVotes();
   openConfirmModal(
-    'Reset Semua Data Voting?',
-    `Tindakan ini akan menghapus permanen seluruh ${state.votes.length} data suara responden dari database. Pastikan Anda sudah mengekspor file CSV terlebih dahulu.`,
+    `Reset Data Voting (${batch.label})?`,
+    `Tindakan ini akan menghapus permanen seluruh ${votes.length} data suara responden pada ${batch.label} dari database. Pastikan Anda sudah mengekspor file CSV terlebih dahulu.`,
     async () => {
       await executeResetVotes();
     }
@@ -1285,24 +1699,25 @@ window.promptResetVotes = function () {
 };
 
 async function executeResetVotes() {
+  const batch = getCurrentBatch();
   try {
     if (state.isFirebaseActive && db) {
-      // Hapus seluruh dokumen di koleksi votes
-      const snapshot = await getDocs(collection(db, 'votes'));
-      const deletePromises = snapshot.docs.map((docSnap) => deleteDoc(doc(db, 'votes', docSnap.id)));
+      // Hapus seluruh dokumen di koleksi batch aktif
+      const snapshot = await getDocs(collection(db, batch.collectionName));
+      const deletePromises = snapshot.docs.map((docSnap) => deleteDoc(doc(db, batch.collectionName, docSnap.id)));
       await Promise.all(deletePromises);
     } else {
-      state.votes = [];
+      state.votesByBatch[batch.id] = [];
       saveLocalState();
       renderResultsTab();
       updateHeaderBadges();
     }
 
     // Reset status vote local user jika ada
-    localStorage.removeItem(STORAGE_KEY_VOTE);
+    localStorage.removeItem(batch.storageKeyVote);
     checkLocalVotedStatus();
 
-    showToast('Semua data voting berhasil di-reset!', 'info');
+    showToast(`Semua data voting (${batch.label}) berhasil di-reset!`, 'info');
   } catch (err) {
     console.error('Gagal reset votes:', err);
     showToast('Gagal mereset data: ' + err.message, 'error');
@@ -1341,9 +1756,9 @@ window.openLightbox = function (catIdx, optIdx, event) {
 /**
  * Buka Lembar Poster Katalog Semua Desain (Dengan Zoom In / Out Lengkap)
  */
-window.openCatalogLightbox = function(catIdx, event) {
+window.openCatalogLightbox = function (catIdx, event) {
   if (event) event.stopPropagation();
-  const cat = CATEGORIES[catIdx];
+  const cat = getActiveCategories()[catIdx];
   if (!cat) return;
 
   state.lightbox.isOpen = true;
@@ -1392,12 +1807,13 @@ window.openCatalogLightbox = function(catIdx, event) {
 /**
  * Buka Lightbox berdasarkan Kategori & Pilihan Opsi
  */
-window.openLightboxByChoice = function(catId, optLetter, event) {
+window.openLightboxByChoice = function (catId, optLetter, event) {
   if (event) event.stopPropagation();
   if (!optLetter || optLetter === '-') return;
-  const catIdx = CATEGORIES.findIndex(c => c.id === catId);
+  const cats = getActiveCategories();
+  const catIdx = cats.findIndex(c => c.id === catId);
   if (catIdx === -1) return;
-  const optIdx = CATEGORIES[catIdx].options.indexOf(optLetter);
+  const optIdx = cats[catIdx].options.indexOf(optLetter);
   if (optIdx === -1) return;
   window.openLightbox(catIdx, optIdx, event);
 };
@@ -1423,7 +1839,7 @@ window.closeLightbox = function (event) {
 
 window.navigateLightbox = function (step) {
   if (state.lightbox.isCatalogMode) return;
-  const cat = CATEGORIES[state.lightbox.catIndex];
+  const cat = getActiveCategories()[state.lightbox.catIndex];
   if (!cat) return;
 
   let newOptIdx = state.lightbox.optIndex + step;
@@ -1469,12 +1885,12 @@ function applyLightboxTransform(smooth = true) {
 }
 
 function updateLightboxContent() {
-  const cat = CATEGORIES[state.lightbox.catIndex];
+  const cat = getActiveCategories()[state.lightbox.catIndex];
   if (!cat) return;
 
   const optLetter = cat.options[state.lightbox.optIndex];
   const imagePath = `${cat.folder}/${cat.filePrefix}${optLetter}.jpeg`;
-  const isSelected = state.selectedChoices[cat.id] === optLetter;
+  const isSelected = getActiveChoices()[cat.id] === optLetter;
 
   const badgeEl = document.getElementById('lightbox-cat-badge');
   const titleEl = document.getElementById('lightbox-title');
@@ -1519,7 +1935,7 @@ function updateLightboxContent() {
 }
 
 window.selectCurrentLightboxOption = function () {
-  const cat = CATEGORIES[state.lightbox.catIndex];
+  const cat = getActiveCategories()[state.lightbox.catIndex];
   if (!cat) return;
   const optLetter = cat.options[state.lightbox.optIndex];
 
