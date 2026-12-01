@@ -360,7 +360,9 @@ async function initApp() {
   // Setup Event Listeners
   setupEventListeners();
 
-  // Cek Status LocalStorage (Anti Double-Vote Sederhana)
+  // Cek Status LocalStorage (Anti Double-Vote Sederhana) & Auto-fill Nama
+  autoFillSavedVoterName();
+  renderVoterQuickPick();
   checkLocalVotedStatus();
   updateBatchUI();
 
@@ -391,6 +393,10 @@ function attachVotesListener(batchId, collectionName) {
 
       votesList.sort((a, b) => b.createdAt - a.createdAt);
       state.votesByBatch[batchId] = votesList;
+
+      if (batchId === 'batch1') {
+        renderVoterQuickPick();
+      }
 
       if (getCurrentBatchId() === batchId) {
         renderResultsTab();
@@ -523,10 +529,106 @@ window.switchBatch = function(batchId) {
   renderStickyDots();
   renderResultsCatalogButtons();
   renderVotingCategories();
+  autoFillSavedVoterName();
+  renderVoterQuickPick();
   checkLocalVotedStatus();
   renderResultsTab();
   updateHeaderBadges();
   updateBatchUI();
+};
+
+/**
+ * Isi otomatis nama pemilih dari voting sebelumnya di perangkat/browser yang sama
+ */
+function autoFillSavedVoterName() {
+  const nameInput = document.getElementById('voter-name-input');
+  const nameStatus = document.getElementById('voter-name-status');
+  const autofillBadge = document.getElementById('voter-autofill-badge');
+  if (!nameInput) return;
+
+  let savedName = '';
+  try {
+    savedName = localStorage.getItem('cibzy_last_voter_name') || '';
+    if (!savedName) {
+      const batch1Record = localStorage.getItem(BATCHES.batch1.storageKeyVote);
+      if (batch1Record) {
+        savedName = JSON.parse(batch1Record)?.voterName || '';
+      }
+    }
+  } catch (e) { }
+
+  if (savedName && !nameInput.value.trim()) {
+    nameInput.value = savedName;
+    state.voterName = savedName;
+    if (nameStatus) nameStatus.classList.remove('hidden');
+    if (autofillBadge) autofillBadge.classList.remove('hidden');
+  }
+}
+
+/**
+ * Tampilkan daftar nama pemilih dari Batch 1 agar tinggal klik tanpa ketik ulang (tanpa registrasi)
+ */
+function renderVoterQuickPick() {
+  const box = document.getElementById('voter-quickpick-box');
+  const listEl = document.getElementById('voter-quickpick-list');
+  if (!box || !listEl) return;
+
+  const batch1Votes = state.votesByBatch.batch1 || [];
+  // Ambil nama unik dari Batch 1
+  const seen = new Set();
+  const uniqueNames = [];
+  batch1Votes.forEach(v => {
+    const clean = (v.voterName || '').trim();
+    const key = clean.toLowerCase();
+    if (clean && clean !== 'Anonim' && !seen.has(key)) {
+      seen.add(key);
+      uniqueNames.push(clean);
+    }
+  });
+
+  if (uniqueNames.length === 0) {
+    box.classList.add('hidden');
+    return;
+  }
+
+  box.classList.remove('hidden');
+  const currentVal = (document.getElementById('voter-name-input')?.value || '').trim().toLowerCase();
+
+  listEl.innerHTML = uniqueNames.map(name => {
+    const isSelected = currentVal === name.toLowerCase();
+    return `
+      <button
+        type="button"
+        onclick="window.pickRegisteredVoterName('${escapeHtml(name).replace(/'/g, "\\'")}')"
+        class="px-3 py-1.5 rounded-xl text-xs font-bold transition-all active:scale-95 border ${
+          isSelected
+            ? 'bg-orange-600 text-white border-orange-600 shadow-sm'
+            : 'bg-slate-50 hover:bg-orange-50 text-slate-700 hover:text-orange-700 border-slate-200 hover:border-orange-300'
+        }"
+      >
+        ${isSelected ? '✓ ' : ''}${escapeHtml(name)}
+      </button>
+    `;
+  }).join('');
+}
+
+window.pickRegisteredVoterName = function (name) {
+  const nameInput = document.getElementById('voter-name-input');
+  const nameStatus = document.getElementById('voter-name-status');
+  const nameError = document.getElementById('voter-name-error');
+  const autofillBadge = document.getElementById('voter-autofill-badge');
+
+  if (nameInput) {
+    nameInput.value = name;
+  }
+  state.voterName = name;
+  if (nameStatus) nameStatus.classList.remove('hidden');
+  if (nameError) nameError.classList.add('hidden');
+  if (autofillBadge) autofillBadge.classList.add('hidden');
+
+  renderVoterQuickPick();
+  updateStickyBar();
+  showToast(`Nama dipilih: ${name}`, 'info');
 };
 
 function updateBatchUI() {
@@ -989,6 +1091,7 @@ window.submitAllVotes = async function () {
       votedAt: new Date().toISOString()
     };
     localStorage.setItem(batch.storageKeyVote, JSON.stringify(voteRecord));
+    localStorage.setItem('cibzy_last_voter_name', voterName);
 
     showToast(`Terima kasih, ${voterName}! Voting (${batch.label}) berhasil disimpan.`, 'success');
 
