@@ -421,9 +421,12 @@ function listenToFirestore() {
   if (!db) return;
 
   // 1. Listener Settings Sesi
+  let hasLoadedSettingsOnce = false;
   try {
     const settingsDocRef = doc(db, 'settings', 'votingStatus');
     unsubscribeSettings = onSnapshot(settingsDocRef, (snap) => {
+      const prevBatch2Public = state.settings.batch2Public;
+
       if (snap.exists()) {
         const data = snap.data();
         state.settings.isOpen = data.isOpen ?? true;
@@ -444,6 +447,13 @@ function listenToFirestore() {
         state.settings.adminPin = DEFAULT_ADMIN_PIN;
         state.settings.batch2Public = false;
       }
+
+      // Notif real-time jika Batch 2 baru saja dipublish saat halaman sedang terbuka
+      if (hasLoadedSettingsOnce && !prevBatch2Public && state.settings.batch2Public && !state.isAdminLoggedIn) {
+        state.batch2NotifDismissed = false;
+        showToast('🎉 Voting Batch 2 (Kemasan Baru) baru saja dibuka! Klik tombol di atas untuk memilih.', 'success');
+      }
+      hasLoadedSettingsOnce = true;
 
       // Jika Batch 2 baru dikunci dan user non-admin sedang melihat Batch 2, kembalikan ke Batch 1
       if (!state.settings.batch2Public && !state.isAdminLoggedIn && state.currentBatch === 'batch2') {
@@ -631,6 +641,18 @@ window.pickRegisteredVoterName = function (name) {
   showToast(`Nama dipilih: ${name}`, 'info');
 };
 
+window.goToBatch2Now = function () {
+  window.switchBatch('batch2');
+  window.navigateToTab('voting');
+  showToast('Menampilkan Voting Batch 2 (Kemasan Baru)!', 'info');
+};
+
+window.dismissBatch2Notif = function () {
+  state.batch2NotifDismissed = true;
+  const banner = document.getElementById('batch2-published-banner');
+  if (banner) banner.classList.add('hidden');
+};
+
 function updateBatchUI() {
   const switcherBar = document.getElementById('batch-switcher-bar');
   const lockBadge = document.getElementById('batch-lock-badge');
@@ -638,10 +660,25 @@ function updateBatchUI() {
   const btnBatch2 = document.getElementById('btn-batch-2');
   const btnBatch2LockIcon = document.getElementById('btn-batch-2-lock-icon');
   const previewBanner = document.getElementById('admin-preview-batch2-banner');
+  const publishedBanner = document.getElementById('batch2-published-banner');
 
   const isBatch2Open = Boolean(state.settings.batch2Public);
   const canSeeBatch2 = isBatch2Open || state.isAdminLoggedIn;
   const activeBatchId = getCurrentBatchId();
+
+  // Tampilkan notifikasi banner Batch 2 Publish jika sudah dibuka, user belum vote Batch 2, dan sedang di Batch 1
+  if (publishedBanner) {
+    let hasVotedBatch2 = false;
+    try {
+      hasVotedBatch2 = Boolean(localStorage.getItem(BATCHES.batch2.storageKeyVote));
+    } catch (e) { }
+
+    if (isBatch2Open && activeBatchId === 'batch1' && !hasVotedBatch2 && !state.batch2NotifDismissed) {
+      publishedBanner.classList.remove('hidden');
+    } else {
+      publishedBanner.classList.add('hidden');
+    }
+  }
 
   // Tampilkan switcher hanya jika Batch 2 sudah dibuka untuk publik ATAU Admin sedang login
   if (switcherBar) {
