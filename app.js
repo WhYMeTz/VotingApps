@@ -248,6 +248,7 @@ const state = {
   activeTab: 'voting', // 'voting' | 'results' | 'admin'
   currentBatch: 'batch1', // 'batch1' | 'batch2'
   isAdminLoggedIn: false,
+  isTestMode: false,
   isFirebaseActive: false,
 
   // Data dari Firestore per Batch
@@ -1024,8 +1025,12 @@ function updateStickyBar() {
   const progressText = document.getElementById('sticky-progress-text');
   const hintText = document.getElementById('sticky-hint-text');
   const submitBtn = document.getElementById('btn-submit-voting');
+  const submitLabel = document.getElementById('btn-submit-label');
 
   if (progressText) progressText.textContent = `${chosenCount} / ${cats.length} Kategori Dipilih`;
+  if (submitLabel && submitLabel.textContent !== 'Mengirim voting...') {
+    submitLabel.textContent = state.isTestMode ? '🧪 Kirim Simulasi Voting (Tes)' : 'Kirim Semua Voting';
+  }
 
   const voterName = (document.getElementById('voter-name-input')?.value || '').trim();
   const allCategoriesChosen = chosenCount === cats.length;
@@ -1034,7 +1039,11 @@ function updateStickyBar() {
   if (submitBtn) {
     if (allCategoriesChosen && isNameFilled) {
       submitBtn.removeAttribute('disabled');
-      if (hintText) hintText.textContent = 'Semua lengkap! Klik tombol kirim untuk submit.';
+      if (hintText) {
+        hintText.textContent = state.isTestMode
+          ? 'Mode Tes Aktif: Klik untuk uji coba koneksi (tidak masuk hasil).'
+          : 'Semua lengkap! Klik tombol kirim untuk submit.';
+      }
     } else {
       submitBtn.setAttribute('disabled', 'true');
       if (hintText) {
@@ -1081,8 +1090,8 @@ window.submitAllVotes = async function () {
     return;
   }
 
-  // Cek Status Sesi
-  if (!state.settings.isOpen) {
+  // Cek Status Sesi (kecuali sedang Mode Tes Admin)
+  if (!state.settings.isOpen && !state.isTestMode) {
     showToast('Maaf, sesi voting sudah ditutup oleh Admin.', 'error');
     return;
   }
@@ -1092,7 +1101,7 @@ window.submitAllVotes = async function () {
 
   // Loading State tombol submit
   if (submitBtn) submitBtn.setAttribute('disabled', 'true');
-  if (submitLabel) submitLabel.textContent = 'Mengirim voting...';
+  if (submitLabel) submitLabel.textContent = state.isTestMode ? 'Mengetes koneksi...' : 'Mengirim voting...';
 
   const cleanChoices = {};
   cats.forEach(c => {
@@ -1106,6 +1115,32 @@ window.submitAllVotes = async function () {
   };
 
   try {
+    // JIKA MODE UJI COBA / SIMULASI ADMIN
+    if (state.isTestMode) {
+      if (state.isFirebaseActive && db) {
+        // Uji tulis sungguhan ke Firestore untuk memverifikasi Rules, lalu langsung hapus!
+        const testDocRef = await addDoc(collection(db, batch.collectionName), {
+          ...votePayload,
+          voterName: `[TES] ${voterName}`,
+          createdAt: serverTimestamp()
+        });
+        await deleteDoc(testDocRef);
+      }
+
+      // Reset pilihan form tes agar bisa dites ulang
+      cats.forEach(c => {
+        state.selectedChoicesByBatch[batch.id][c.id] = null;
+        updateCategoryCardStyles(c.id);
+      });
+
+      showToast(
+        `✅ Tes Voting (${batch.label}) BERHASIL! Koneksi & izin database normal, data tes otomatis dihapus & tidak masuk hasil.`,
+        'success'
+      );
+      return;
+    }
+
+    // VOTING NYATA (PUBLIK)
     if (state.isFirebaseActive && db) {
       // Simpan ke Firestore sesuai koleksi Batch aktif
       await addDoc(collection(db, batch.collectionName), {
@@ -1138,10 +1173,11 @@ window.submitAllVotes = async function () {
 
   } catch (err) {
     console.error('Error saat submit voting:', err);
-    showToast('Gagal mengirim voting: ' + err.message, 'error');
+    const prefix = state.isTestMode ? '❌ Tes Voting GAGAL' : 'Gagal mengirim voting';
+    showToast(`${prefix}: ${err.message}`, 'error');
   } finally {
     if (submitBtn) submitBtn.removeAttribute('disabled');
-    if (submitLabel) submitLabel.textContent = 'Kirim Semua Voting';
+    if (submitLabel) submitLabel.textContent = state.isTestMode ? '🧪 Kirim Simulasi Voting (Tes)' : 'Kirim Semua Voting';
     updateStickyBar();
   }
 };
@@ -1150,6 +1186,7 @@ window.submitAllVotes = async function () {
  * Cek apakah browser ini sudah vote pada Batch aktif
  */
 function hasUserAlreadyVoted() {
+  if (state.isTestMode) return false;
   try {
     return Boolean(localStorage.getItem(getCurrentBatch().storageKeyVote));
   } catch (e) {
@@ -1604,12 +1641,55 @@ function renderAdminDashboard() {
 
 window.adminLogout = function () {
   state.isAdminLoggedIn = false;
+  if (state.isTestMode) {
+    window.toggleTestMode(false);
+  }
   if (!state.settings.batch2Public && state.currentBatch === 'batch2') {
     window.switchBatch('batch1');
   }
   renderAdminDashboard();
   window.navigateToTab('voting');
   showToast('Anda telah keluar dari panel Admin.', 'info');
+};
+
+/**
+ * Toggle Mode Uji Coba / Simulasi Voting (Admin Only — data langsung dihapus otomatis)
+ */
+window.toggleTestMode = function (forceVal) {
+  const newVal = typeof forceVal === 'boolean' ? forceVal : !state.isTestMode;
+  if (newVal && !state.isAdminLoggedIn) {
+    showToast('Harus login sebagai Admin untuk mengaktifkan Mode Tes.', 'warning');
+    return;
+  }
+
+  state.isTestMode = newVal;
+  const testBanner = document.getElementById('test-mode-banner');
+  if (testBanner) {
+    if (newVal) {
+      testBanner.classList.remove('hidden');
+    } else {
+      testBanner.classList.add('hidden');
+    }
+  }
+
+  checkLocalVotedStatus();
+  updateStickyBar();
+
+  if (newVal) {
+    showToast('🧪 Mode Uji Coba aktif! Kirim voting hanya untuk tes koneksi & tidak masuk hasil.', 'info');
+  } else {
+    showToast('Mode Uji Coba dimatikan.', 'info');
+  }
+};
+
+window.startTestVoting = function (batchId = 'batch2') {
+  if (!state.isAdminLoggedIn) {
+    showToast('Harus login sebagai Admin.', 'warning');
+    return;
+  }
+  window.switchBatch(batchId);
+  window.toggleTestMode(true);
+  window.navigateToTab('voting');
 };
 
 /**
